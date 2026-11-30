@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS Adventures — Choose Your Path</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Cinzel+Decorative:wght@700&family=MedievalSharp&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="mode-select.css" />
+</head>
+<body>
+
+  <!-- Animated Background Layers -->
+  <div class="bg-layer bg-parallax"></div>
+  <div class="bg-overlay"></div>
+  <div class="particles" id="particles"></div>
+
+  <!-- AUTH BAR (top right) -->
+  <div class="auth-bar" id="auth-bar">
+    <button class="btn-profile-pill" onclick="PlayerProgress.openProfileModal()" title="View Your Profile, Level, EXP & Streak">
+      <span>🧙‍♂️ Profile</span>
+      <span id="header-level-badge" style="background:#3d2314; padding:2px 7px; border-radius:10px; color:#ffe082; font-weight:bold;">LV. 1</span>
+      <span id="header-streak-badge" style="color:#ff7675; font-weight:bold;">🔥 1d</span>
+    </button>
+
+    <div class="user-info hidden" id="user-info">
+      <img class="user-avatar" id="user-avatar" src="" alt="avatar" />
+      <span class="user-name" id="user-name">Player</span>
+      <span class="user-xp" id="user-xp">⭐ 0 XP</span>
+      <button class="btn-signout" id="btn-signout">Sign Out</button>
+    </div>
+    <button class="btn-google-signin" id="btn-signin">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.2l6.7-6.7C35.8 2.5 30.3 0 24 0 14.6 0 6.6 5.6 2.7 13.7l7.8 6C12.4 13.1 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8C43.6 37.4 46.5 31.4 46.5 24.5z"/><path fill="#FBBC05" d="M10.5 28.3c-.6-1.7-.9-3.5-.9-5.3s.3-3.6.9-5.3l-7.8-6C.9 14.8 0 19.3 0 24s.9 9.2 2.7 13.3l7.8-6z"/><path fill="#34A853" d="M24 48c6.3 0 11.6-2.1 15.5-5.6l-7.5-5.8c-2.1 1.4-4.8 2.3-8 2.3-6.2 0-11.5-3.6-13.5-9.3l-7.8 6C6.6 42.4 14.6 48 24 48z"/></svg>
+      Continue with Google
+    </button>
+  </div>
+
+  <!-- MAIN WRAPPER -->
+  <main class="main-wrap">
+
+    <!-- HERO SECTION -->
+    <header class="hero">
+      <div class="hero-badge">⚔️ CSS LEARNING ADVENTURE</div>
+      <h1 class="hero-title">
+        <span class="title-line1">How Do You Want to</span>
+        <span class="title-line2">Learn CSS Today?</span>
+      </h1>
+      <p class="hero-sub">Master CSS through epic battles, creative practice, or structured lessons.</p>
+    </header>
+
+    <!-- MODE CARDS -->
+    <section class="cards-container">
+
+      <!-- ADVENTURE MODE -->
+      <div class="mode-card card-adventure" onclick="goAdventure()">
+        <div class="card-glow"></div>
+        <div class="card-icon">⚔️</div>
+        <div class="card-badge">STORY MODE</div>
+        <h2 class="card-title">Adventure</h2>
+        <p class="card-desc">Battle enemies to master CSS! Progress through W3Schools-mapped levels, solve challenges to defeat foes and unlock new stages.</p>
+        <div class="card-levels" id="adventure-progress">
+          <div class="level-pip completed" title="CSS Intro"></div>
+          <div class="level-pip completed" title="Selectors"></div>
+          <div class="level-pip active" title="Colors"></div>
+          <div class="level-pip locked" title="Backgrounds"></div>
+          <div class="level-pip locked" title="Borders"></div>
+          <div class="level-pip locked" title="Margins"></div>
+          <div class="level-pip locked" title="Padding"></div>
+          <div class="level-pip locked" title="Text"></div>
+        </div>
+        <button class="card-btn btn-adventure">⚔️ Enter the Arena</button>
+      </div>
+
+      <!-- PRACTICE MODE -->
+      <div class="mode-card card-practice" onclick="goPractice()">
+        <div class="card-glow"></div>
+        <div class="card-icon">🧪</div>
+        <div class="card-badge">SANDBOX</div>
+        <h2 class="card-title">Practice</h2>
+        <p class="card-desc">Free-form CSS sandbox with a live preview. Experiment without pressure — no enemies, no timer, just you and CSS.</p>
+        <div class="sandbox-preview">
+          <div class="sp-line"><span class="sp-prop">display:</span> <span class="sp-val">flex</span>;</div>
+          <div class="sp-line"><span class="sp-prop">justify-content:</span> <span class="sp-val">center</span>;</div>
+          <div class="sp-line"><span class="sp-prop">color:</span> <span class="sp-val">#ff6b6b</span>;</div>
+        </div>
+        <button class="card-btn btn-practice">🧪 Open Sandbox</button>
+      </div>
+
+      <!-- LEARN CSS MODE -->
+      <div class="mode-card card-learn" onclick="goLearn()">
+        <div class="card-glow"></div>
+        <div class="card-icon">📖</div>
+        <div class="card-badge">LESSONS</div>
+        <h2 class="card-title">Learn CSS</h2>
+        <p class="card-desc">Structured CSS lessons based on W3Schools. Read, understand, then test yourself with interactive exercises. Track your progress.</p>
+        <div class="lesson-list-preview">
+          <div class="lp-item done">✅ CSS Introduction</div>
+          <div class="lp-item done">✅ CSS Selectors</div>
+          <div class="lp-item current">▶️ CSS Colors</div>
+          <div class="lp-item">📌 CSS Backgrounds</div>
+        </div>
+        <button class="card-btn btn-learn">📖 Start Learning</button>
+      </div>
+
+    </section>
+
+    <!-- PROGRESS SUMMARY (Interactive: click to open User Profile) -->
+    <section class="progress-summary" id="progress-summary" onclick="PlayerProgress.openProfileModal()" style="cursor: pointer;" title="Click to view detailed Profile, Streak & AI Skill Diagnostics">
+      <h3 class="ps-title">🧙‍♂️ Your Learning Progress & Streak (Click for Profile)</h3>
+      <div class="ps-stats">
+        <div class="ps-stat">
+          <span class="ps-num" id="stat-level">1</span>
+          <span class="ps-label">Current Level</span>
+        </div>
+        <div class="ps-stat">
+          <span class="ps-num" id="stat-xp">0</span>
+          <span class="ps-label">Total XP</span>
+        </div>
+        <div class="ps-stat">
+          <span class="ps-num" id="stat-lessons">0</span>
+          <span class="ps-label">Lessons Done</span>
+        </div>
+        <div class="ps-stat">
+          <span class="ps-num" id="stat-streak">1</span>
+          <span class="ps-label">Day Streak 🔥</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <span>CSS Adventures &copy; 2026 &nbsp;|&nbsp; 🤖 AI Challenges powered by NVIDIA</span>
+  </footer>
+
+  <!-- AUTH MODAL (simple) -->
+  <div class="auth-modal-overlay hidden" id="auth-modal">
+    <div class="auth-modal">
+      <button class="auth-close" id="auth-close">✕</button>
+      <div class="auth-logo">⚔️</div>
+      <h2 class="auth-title">Join the Adventure</h2>
+      <p class="auth-desc">Sign in to save your progress across all devices and sync your adventure level, XP, and completed lessons.</p>
+      <button class="btn-google-signin large" id="btn-modal-signin">
+        <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.2l6.7-6.7C35.8 2.5 30.3 0 24 0 14.6 0 6.6 5.6 2.7 13.7l7.8 6C12.4 13.1 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8C43.6 37.4 46.5 31.4 46.5 24.5z"/><path fill="#FBBC05" d="M10.5 28.3c-.6-1.7-.9-3.5-.9-5.3s.3-3.6.9-5.3l-7.8-6C.9 14.8 0 19.3 0 24s.9 9.2 2.7 13.3l7.8-6z"/><path fill="#34A853" d="M24 48c6.3 0 11.6-2.1 15.5-5.6l-7.5-5.8c-2.1 1.4-4.8 2.3-8 2.3-6.2 0-11.5-3.6-13.5-9.3l-7.8 6C6.6 42.4 14.6 48 24 48z"/></svg>
+        Continue with Google
+      </button>
+      <p class="auth-skip"><a href="#" id="auth-skip-link">Skip for now (progress won't be saved)</a></p>
+    </div>
+  </div>
+
+  <script src="progress.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    // ── Particle Background ──────────────────────────────────────────────
+    (function spawnParticles() {
+      const container = document.getElementById('particles');
+      const symbols = ['{ }', '.css', '#id', '➤', '⚡', '💎', '✦', '⟨/⟩'];
+      for (let i = 0; i < 28; i++) {
+        const p = document.createElement('span');
+        p.className = 'particle';
+        p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        p.style.cssText = `
+          left:${Math.random()*100}%;
+          top:${Math.random()*100}%;
+          animation-delay:${(Math.random()*8).toFixed(2)}s;
+          animation-duration:${(6+Math.random()*8).toFixed(2)}s;
+          font-size:${(0.65+Math.random()*0.6).toFixed(2)}rem;
+          opacity:${(0.08+Math.random()*0.15).toFixed(2)};
+        `;
+        container.appendChild(p);
+      }
+    })();
+
+    // ── Mode Navigation ───────────────────────────────────────────────────
+    function goAdventure() { window.location.href = 'adventure.html'; }
+    function goPractice()  { window.location.href = 'practice.html'; }
+    function goLearn()     { window.location.href = 'learn.html'; }
+
+    // ── Auth Modal triggers ───────────────────────────────────────────────
+    const authModal   = document.getElementById('auth-modal');
+    const authClose   = document.getElementById('auth-close');
+    const authSkip    = document.getElementById('auth-skip-link');
+    const btnSignin   = document.getElementById('btn-signin');
+
+    btnSignin.addEventListener('click', () => {
+      if (window.AuthManager && AuthManager.currentUser) {
+        AuthManager.signOut();
+      } else {
+        authModal.classList.remove('hidden');
+      }
+    });
+    authClose.addEventListener('click', () => authModal.classList.add('hidden'));
+    authSkip.addEventListener('click', (e) => { e.preventDefault(); authModal.classList.add('hidden'); });
+
+    document.getElementById('btn-modal-signin').addEventListener('click', () => {
+      if (window.AuthManager) AuthManager.signInWithGoogle();
+    });
+    document.getElementById('btn-signout') && document.getElementById('btn-signout').addEventListener('click', () => {
+      if (window.AuthManager) AuthManager.signOut();
+    });
+
+    // ── Load progress pips from localStorage ─────────────────────────────
+    (function loadProgressPips() {
+      const progress = JSON.parse(localStorage.getItem('css_adv_progress') || '{"completedLevels":[],"currentLevel":0}');
+      const pips = document.querySelectorAll('.level-pip');
+      pips.forEach((pip, i) => {
+        pip.classList.remove('completed', 'active', 'locked');
+        if (progress.completedLevels && progress.completedLevels.includes(i)) {
+          pip.classList.add('completed');
+        } else if (i === (progress.currentLevel || 0)) {
+          pip.classList.add('active');
+        } else {
+          pip.classList.add('locked');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

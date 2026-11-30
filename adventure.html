@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adventure Mode — CSS Adventures</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="mode-select.css" />
+  <style>
+    /* ── Adventure-specific styles ─────────────────────────── */
+    .adv-header {
+      text-align: center; padding-top: 80px; padding-bottom: 0;
+    }
+    .adv-header h1 { font-size: clamp(1.8rem,5vw,3rem); color: var(--gold-hl); letter-spacing:3px; }
+    .adv-header p  { color: var(--text-dim); font-size: 0.85rem; margin-top:8px; }
+
+    .back-btn {
+      position:fixed; top:16px; left:20px; z-index:100;
+      background: rgba(0,0,0,0.6); border:1.5px solid var(--gold-dim);
+      color:var(--gold); font-family:'Cinzel',serif; font-size:0.75rem;
+      padding:8px 16px; border-radius:20px; cursor:pointer; backdrop-filter:blur(8px);
+      transition: border-color .2s, color .2s;
+    }
+    .back-btn:hover { border-color:var(--gold-hl); color:var(--gold-hl); }
+
+    /* Level map path */
+    .level-map {
+      display:flex; flex-direction:column; gap:0;
+      align-items:center; width:100%; max-width:700px;
+      padding:20px 0 60px;
+    }
+
+    .level-row {
+      display:flex; align-items:center; justify-content:center;
+      width:100%; position:relative;
+    }
+    /* Alternating left/right for zigzag feel */
+    .level-row:nth-child(even) { flex-direction: row-reverse; }
+
+    .level-connector {
+      flex:1; height:3px;
+      background: linear-gradient(90deg, var(--gold-dim), transparent);
+      max-width:120px; opacity:0.4;
+    }
+    .level-row:nth-child(even) .level-connector {
+      background: linear-gradient(270deg, var(--gold-dim), transparent);
+    }
+    .level-connector.done { background: linear-gradient(90deg, var(--practice-hl), transparent); opacity:0.7; }
+
+    /* Vertical connectors between rows */
+    .level-vert {
+      width:3px; height:40px;
+      background: linear-gradient(180deg, var(--gold-dim) 0%, transparent 100%);
+      opacity:0.4;
+      margin: 0 auto;
+    }
+    .level-vert.done { background: linear-gradient(180deg, var(--practice-hl) 0%, transparent 100%); opacity:0.7; }
+
+    /* Individual level nodes */
+    .level-node {
+      display:flex; flex-direction:column; align-items:center; gap:6px;
+      cursor:pointer; padding:8px;
+      transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+      flex-shrink:0;
+    }
+    .level-node:hover:not(.locked-node) { transform: scale(1.1); }
+
+    .node-circle {
+      width:80px; height:80px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.8rem; border:3px solid;
+      transition: box-shadow 0.3s;
+      position:relative;
+    }
+    .node-num {
+      position:absolute; top:-6px; right:-6px;
+      width:24px; height:24px; border-radius:50%;
+      background:var(--bg-deep); border:2px solid;
+      font-size:0.65rem; font-weight:700;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .node-label { font-size:0.7rem; letter-spacing:1px; color:var(--text-dim); text-align:center; max-width:90px; }
+    .node-xp    { font-size:0.6rem; color:var(--gold-dim); }
+
+    /* States */
+    .level-node.completed-node .node-circle { background:rgba(46,204,113,0.15); border-color:var(--practice-hl); box-shadow:0 0 20px rgba(46,204,113,0.3); }
+    .level-node.completed-node .node-num { border-color:var(--practice-hl); color:var(--practice-hl); background:var(--bg-deep); }
+    .level-node.completed-node .node-label { color:var(--practice-hl); }
+
+    .level-node.active-node .node-circle { background:rgba(212,175,55,0.15); border-color:var(--gold); animation:node-glow 2s ease-in-out infinite; box-shadow:0 0 30px rgba(212,175,55,0.5); }
+    .level-node.active-node .node-num { border-color:var(--gold); color:var(--gold); }
+    .level-node.active-node .node-label { color:var(--gold-hl); font-weight:700; }
+    @keyframes node-glow {
+      0%,100% { box-shadow:0 0 20px rgba(212,175,55,0.4); }
+      50%      { box-shadow:0 0 40px rgba(212,175,55,0.8); }
+    }
+
+    .level-node.locked-node { cursor:not-allowed; opacity:0.45; }
+    .level-node.locked-node .node-circle { background:rgba(255,255,255,0.03); border-color:rgba(255,255,255,0.15); }
+    .level-node.locked-node .node-num { border-color:rgba(255,255,255,0.15); color:#555; }
+
+    /* Level detail panel (shows on click) */
+    .level-detail {
+      display:none; position:fixed; inset:0; z-index:200;
+      align-items:center; justify-content:center;
+      background:rgba(0,0,0,0.8); backdrop-filter:blur(6px);
+    }
+    .level-detail.open { display:flex; animation:fade-in .2s ease; }
+    .detail-card {
+      background:rgba(14,10,20,0.98); border:1.5px solid var(--gold-dim);
+      border-radius:16px; padding:36px; max-width:480px; width:90%;
+      display:flex; flex-direction:column; gap:16px; position:relative;
+    }
+    .detail-close { position:absolute;top:12px;right:14px;background:none;border:none;color:var(--text-dim);font-size:1.1rem;cursor:pointer; }
+    .detail-icon  { font-size:3rem; text-align:center; }
+    .detail-title { font-size:1.3rem; font-weight:900; color:var(--gold-hl); text-align:center; letter-spacing:2px; }
+    .detail-topic { font-size:0.7rem; color:var(--text-dim); text-align:center; letter-spacing:2px; text-transform:uppercase; }
+    .detail-desc  { font-size:0.82rem; color:var(--text-main); line-height:1.65; text-align:center; }
+    .detail-reward { background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.3); border-radius:8px; padding:10px 16px; font-size:0.75rem; color:var(--gold); text-align:center; }
+    .detail-btn {
+      font-family:'Cinzel',serif; font-size:0.85rem; font-weight:700; letter-spacing:1.5px;
+      padding:12px; border-radius:8px; border:none; cursor:pointer; width:100%;
+      background:linear-gradient(135deg,#8b1a1a,var(--adventure-hl)); color:#fff;
+      box-shadow:0 4px 16px rgba(192,57,43,0.4);
+      transition:transform .15s,filter .15s;
+    }
+    .detail-btn:hover { transform:translateY(-2px); filter:brightness(1.15); }
+    .detail-btn.locked { background:rgba(255,255,255,0.1); color:#666; cursor:not-allowed; box-shadow:none; }
+
+    /* Stars */
+    .detail-stars { display:flex; justify-content:center; gap:6px; font-size:1.4rem; }
+  </style>
+</head>
+<body>
+
+<div class="bg-layer"></div>
+<div class="bg-overlay"></div>
+<div class="particles" id="particles"></div>
+
+<button class="back-btn" onclick="window.location.href='index.html'">← Back</button>
+<button class="back-btn" style="left: auto; right: 20px;" onclick="PlayerProgress.openProfileModal()" title="View Player Profile & Streak">🧙‍♂️ Profile <span id="adv-streak-badge" style="color:#ff7675;">🔥 1d</span></button>
+
+<main class="main-wrap" style="gap:0; padding-top:80px;">
+
+  <div class="adv-header">
+    <div class="hero-badge">⚔️ ADVENTURE MODE</div>
+    <h1>Chapter I: CSS Foundations</h1>
+    <p>Defeat all 8 enemies to master CSS basics. Each level unlocks when you clear the previous one.</p>
+  </div>
+
+  <div class="level-map" id="level-map">
+    <!-- Generated by JS below -->
+  </div>
+
+</main>
+
+<!-- Level Detail Panel -->
+<div class="level-detail" id="level-detail">
+  <div class="detail-card">
+    <button class="detail-close" id="detail-close">✕</button>
+    <div class="detail-icon" id="detail-icon">⚔️</div>
+    <div class="detail-stars" id="detail-stars">⭐⭐⭐</div>
+    <div class="detail-title" id="detail-title">Level 1</div>
+    <div class="detail-topic" id="detail-topic">CSS Introduction</div>
+    <div class="detail-desc" id="detail-desc">Description here</div>
+    <div class="detail-reward" id="detail-reward">🏆 Reward: 150 XP</div>
+    <button class="detail-btn" id="detail-btn" onclick="startLevel()">⚔️ Start Battle!</button>
+  </div>
+</div>
+
+<script src="progress.js"></script>
+<script src="auth.js"></script>
+<script>
+  // ── Level definitions (W3Schools roadmap) ─────────────────────────────
+  const LEVELS = [
+    { id:0, icon:'📜', title:'CSS Introduction', topic:'CSS Intro',      xp:100, desc:'Learn what CSS is and how to write your first selector. Battle the Syntax Slime by applying a basic color rule!',      enemy:0 },
+    { id:1, icon:'🎯', title:'CSS Selectors',    topic:'Selectors',      xp:150, desc:'Master element, class, and ID selectors. Defeat the Selector Specter by targeting the correct element!',                 enemy:1 },
+    { id:2, icon:'🎨', title:'CSS Colors',       topic:'Colors & Values', xp:150, desc:'RGB, hex, HSL — colors bring CSS to life. Destroy the Color Chaos creature by matching the exact shade!',               enemy:2 },
+    { id:3, icon:'🖼️', title:'CSS Backgrounds',  topic:'Backgrounds',    xp:200, desc:'Backgrounds, gradients, images. Topple the Background Beast by applying the perfect gradient!',                          enemy:3 },
+    { id:4, icon:'🔲', title:'CSS Borders',       topic:'Borders',        xp:200, desc:'Border style, width, color, radius. Crush the Border Bully by customizing element edges!',                               enemy:4 },
+    { id:5, icon:'↔️', title:'CSS Margins',       topic:'Margins',        xp:250, desc:'Control spacing outside elements. Outsmart the Margin Monster by fixing broken layouts!',                                enemy:5 },
+    { id:6, icon:'📦', title:'CSS Padding',       topic:'Padding',        xp:250, desc:'Control spacing inside elements. Defeat the Padding Phantom by correcting the box model!',                               enemy:6 },
+    { id:7, icon:'✍️', title:'CSS Text',          topic:'Text Styling',   xp:300, desc:'font-size, weight, family, alignment. Silence the Typography Tyrant by styling text to perfection!',                    enemy:7 },
+  ];
+
+  // ── Load progress from localStorage ───────────────────────────────────
+  const saveKey = 'css_adv_progress';
+  function getProgress() {
+    return JSON.parse(localStorage.getItem(saveKey) || '{"completedLevels":[],"currentLevel":0,"stars":{}}');
+  }
+
+  // ── Build level map ────────────────────────────────────────────────────
+  const progress = getProgress();
+  const mapEl = document.getElementById('level-map');
+
+  LEVELS.forEach((lvl, i) => {
+    const isCompleted = progress.completedLevels.includes(i);
+    const isActive    = i === progress.currentLevel;
+    const isLocked    = !isCompleted && !isActive;
+    const stars       = progress.stars && progress.stars[i] ? progress.stars[i] : 0;
+
+    // Vertical connector before each node (skip first)
+    if (i > 0) {
+      const vc = document.createElement('div');
+      vc.className = 'level-vert' + (progress.completedLevels.includes(i-1) ? ' done' : '');
+      mapEl.appendChild(vc);
+    }
+
+    const row = document.createElement('div');
+    row.className = 'level-row';
+
+    const spacer = document.createElement('div');
+    spacer.className = 'level-connector' + (isCompleted ? ' done' : '');
+
+    const node = document.createElement('div');
+    node.className = 'level-node ' + (isCompleted ? 'completed-node' : isActive ? 'active-node' : 'locked-node');
+    node.innerHTML = `
+      <div class="node-circle">
+        ${isCompleted ? '✅' : isLocked ? '🔒' : lvl.icon}
+        <div class="node-num" style="border-color:${isCompleted?'#2ecc71':isActive?'#d4af37':'#555'}">${i+1}</div>
+      </div>
+      <div class="node-label">${lvl.title}</div>
+      <div class="node-xp">+${lvl.xp} XP</div>
+    `;
+    if (!isLocked) {
+      node.addEventListener('click', () => openDetail(i, isCompleted, isLocked, stars));
+    } else {
+      node.addEventListener('click', () => openDetail(i, isCompleted, true, stars));
+    }
+
+    // Zigzag: even rows go left side, odd rows go right
+    if (i % 2 === 0) {
+      row.appendChild(node);
+      row.appendChild(spacer);
+      const fill = document.createElement('div'); fill.style.flex='1';
+      row.appendChild(fill);
+    } else {
+      const fill = document.createElement('div'); fill.style.flex='1';
+      row.appendChild(fill);
+      row.appendChild(spacer);
+      row.appendChild(node);
+    }
+
+    mapEl.appendChild(row);
+  });
+
+  // ── Detail panel ───────────────────────────────────────────────────────
+  let currentLevelId = 0;
+  function openDetail(id, completed, locked, stars) {
+    currentLevelId = id;
+    const lvl = LEVELS[id];
+    document.getElementById('detail-icon').textContent  = lvl.icon;
+    document.getElementById('detail-title').textContent = `Level ${id+1}: ${lvl.title}`;
+    document.getElementById('detail-topic').textContent = lvl.topic;
+    document.getElementById('detail-desc').textContent  = lvl.desc;
+    document.getElementById('detail-reward').textContent = `🏆 Reward: ${lvl.xp} XP  |  Unlock Level ${id+2}`;
+
+    const starStr = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
+    document.getElementById('detail-stars').textContent = starStr || '☆☆☆';
+
+    const btn = document.getElementById('detail-btn');
+    if (locked) {
+      btn.textContent = '🔒 Complete Previous Level First';
+      btn.classList.add('locked');
+    } else if (completed) {
+      btn.textContent = '🔄 Replay Battle';
+      btn.classList.remove('locked');
+    } else {
+      btn.textContent = '⚔️ Start Battle!';
+      btn.classList.remove('locked');
+    }
+
+    document.getElementById('level-detail').classList.add('open');
+  }
+
+  document.getElementById('detail-close').addEventListener('click', () => {
+    document.getElementById('level-detail').classList.remove('open');
+  });
+
+  function startLevel() {
+    const lvl = LEVELS[currentLevelId];
+    const isLocked = !getProgress().completedLevels.includes(currentLevelId) && currentLevelId !== getProgress().currentLevel;
+    if (isLocked) return;
+    // Go to game with this level/enemy index
+    window.location.href = `game.html?level=${currentLevelId}&enemy=${lvl.enemy}&mode=story`;
+  }
+
+  // ── Particles ──────────────────────────────────────────────────────────
+  (function() {
+    const c = document.getElementById('particles');
+    const sym = ['{}','#','.','>','*','px','em','flex','grid'];
+    for (let i=0;i<20;i++) {
+      const p = document.createElement('span');
+      p.className='particle';
+      p.textContent=sym[Math.floor(Math.random()*sym.length)];
+      p.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*8).toFixed(2)}s;animation-duration:${(6+Math.random()*8).toFixed(2)}s;font-size:${(0.65+Math.random()*0.5).toFixed(2)}rem;opacity:${(0.06+Math.random()*0.12).toFixed(2)};`;
+      c.appendChild(p);
+    }
+  })();
+</script>
+</body>
+</html>

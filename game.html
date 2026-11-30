@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CSS Adventures: The Style Quest</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Classic Adventure Serif Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Fira+Code:wght@400;600&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="fullscreen-body">
+
+  <!-- ============================================== -->
+  <!-- 100% FULL-VIEWPORT GAME CABINET CONTAINER      -->
+  <!-- ============================================== -->
+  <div id="game-container" class="game-container fullscreen-container">
+    
+    <!-- ============================================== -->
+    <!-- TOP HEADER BAR: Hearts, Chapter Banner, Enemy  -->
+    <!-- ============================================== -->
+    <header class="game-header">
+      <!-- Player Info & Controls -->
+      <div class="player-hud">
+        <button id="btn-sound" class="sound-toggle-btn" title="Toggle Sound (Mute/Unmute)" type="button">🔊</button>
+        <button class="sound-toggle-btn" title="Back to Mode Selection" type="button" onclick="window.location.href='index.html'" style="font-size:0.65rem;letter-spacing:1px;padding:4px 10px;">← HOME</button>
+        <button id="btn-mode-toggle" class="mode-badge" title="Switch Game Mode" type="button">MODE: STORY</button>
+        
+        <!-- User Profile HUD Badge (Click to open profile modal) -->
+        <div class="player-profile-badge" onclick="PlayerProgress.openProfileModal()" title="Click to view Player Profile, Level & Stats">
+          <span id="hud-level-badge" class="hud-level-pill">LV.1</span>
+          <span id="hud-streak" class="hud-streak-pill">🔥 1d</span>
+          <div class="hud-xp-container" title="EXP Progress to Next Level">
+            <div id="hud-xp-fill" class="hud-xp-bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="character-title player-name">LEX</div>
+        <div class="hearts-container" id="player-hearts" aria-label="Player Health">
+          <span class="heart full">❤️</span>
+          <span class="heart full">❤️</span>
+          <span class="heart full">❤️</span>
+          <span class="heart full">❤️</span>
+          <span class="heart full">❤️</span>
+        </div>
+      </div>
+
+      <!-- Center Parchment Banner: Chapter, Timer & Stage Progress -->
+      <div class="chapter-banner">
+        <div class="banner-ribbon">
+          <span class="banner-title" id="chapter-title">Chapter I: CSS Foundations</span>
+          <span class="timer-badge hidden" id="time-attack-timer">⏳ 60s</span>
+        </div>
+        <div class="stage-tracker" id="stage-tracker">
+          <div class="stage-node active" title="Stage 1: Box Model Beast">
+            <span class="node-icon">📦</span>
+            <span class="node-label">1-1</span>
+          </div>
+          <div class="stage-line"></div>
+          <div class="stage-node" title="Stage 2: Flexbox Fiend">
+            <span class="node-icon">📐</span>
+            <span class="node-label">1-2</span>
+          </div>
+          <div class="stage-line"></div>
+          <div class="stage-node boss" title="Stage 3: The Cascade Titan">
+            <span class="node-icon">👑</span>
+            <span class="node-label">Boss</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Enemy Info -->
+      <div class="enemy-hud">
+        <div class="character-title enemy-name" id="enemy-name">Box Model Beast</div>
+        <div class="hearts-container" id="enemy-hearts" aria-label="Enemy Health">
+          <span class="heart full">💜</span>
+          <span class="heart full">💜</span>
+          <span class="heart full">💜</span>
+          <span class="heart full">💜</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============================================== -->
+    <!-- TOP HALF: Battle Arena Stage (Widescreen 16:9) -->
+    <!-- ============================================== -->
+    <main class="battle-arena" id="battle-arena">
+      <!-- Environmental Panoramic Backdrop -->
+      <div class="arena-background" id="arena-background"></div>
+
+      <!-- Ground Plane for characters to stand on -->
+      <div class="arena-ground"></div>
+
+      <!-- Left Combatant: Player (Lex / StyleWorm) -->
+      <div class="combatant player-combatant" id="player-character">
+        <div class="combatant-sprite-wrapper">
+          <img src="assets/main/b9a8f655-0ad9-4227-b55a-ea45b309d193.png" alt="Player Hero" class="sprite player-sprite">
+          <div class="combatant-shadow"></div>
+        </div>
+        <div class="floating-speech-bubble" id="player-speech">Ready to style!</div>
+      </div>
+
+      <!-- Center Combat FX Overlay (floating damage, laser beams, sparks) -->
+      <div class="combat-fx-overlay" id="combat-fx"></div>
+
+      <!-- Right Combatant: Current Enemy -->
+      <div class="combatant enemy-combatant" id="enemy-character">
+        <div class="combatant-sprite-wrapper">
+          <img src="assets/enimies/3d3fea87-af77-45b0-9488-32adaa22e8f7.png" alt="Enemy Sprite" class="sprite enemy-sprite" id="enemy-img">
+          <div class="combatant-shadow"></div>
+        </div>
+        <div class="floating-speech-bubble enemy-bubble" id="enemy-speech">Your layout will collapse!</div>
+      </div>
+    </main>
+
+    <!-- ============================================== -->
+    <!-- ORNATE DIVIDER BEAM: Stone & Gold Roman Trim   -->
+    <!-- ============================================== -->
+    <div class="arena-divider">
+      <div class="divider-gem">💎</div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- BOTTOM HALF: Theater Frame & CSS Challenge     -->
+    <!-- ============================================== -->
+    <section class="challenge-stage">
+      <!-- Left Wing: Greek Pillar, Red Curtain, 3 Pedestals -->
+      <aside class="theater-wing wing-left">
+        <div class="pillar pillar-left"></div>
+        <div class="curtain-backdrop curtain-left"></div>
+        
+        <div class="pedestals-container">
+          <div class="pedestal-slot" title="Hint Scroll: Reveals CSS Property">
+            <div class="pedestal-top">
+              <span class="pedestal-item">📜</span>
+            </div>
+            <div class="pedestal-base">HINT</div>
+          </div>
+
+          <div class="pedestal-slot" title="Reset Elixir: Resets CSS Challenge">
+            <div class="pedestal-top">
+              <span class="pedestal-item">🧪</span>
+            </div>
+            <div class="pedestal-base">RESET</div>
+          </div>
+
+          <div class="pedestal-slot" title="Syntax Shield: Absorbs 1 Enemy Attack">
+            <div class="pedestal-top">
+              <span class="pedestal-item">🛡️</span>
+            </div>
+            <div class="pedestal-base">SHIELD</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Arena: The CSS Coding & Preview Forge -->
+      <div class="challenge-center-board">
+        <!-- Challenge Instruction Bar -->
+        <div class="challenge-header-bar">
+          <span class="quest-tag">TASK:</span>
+          <span class="quest-instruction" id="quest-instruction">Center the magical ruby horizontally and vertically!</span>
+          <button id="btn-ai-gen" class="ai-gen-btn" type="button" title="Generate an NVIDIA AI challenge calibrated to your Level and EXP">
+            🤖 AI Adapt
+          </button>
+        </div>
+
+        <!-- Dual Visual Comparison Previews -->
+        <div class="preview-duo-container">
+          <!-- Target Preview (Goal) -->
+          <div class="preview-panel target-panel">
+            <div class="panel-badge">🎯 TARGET GOAL</div>
+            <div class="preview-viewport" id="target-viewport">
+              <div class="target-box flex-centered">
+                <div class="preview-gem ruby-gem">💎</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- VS Badge -->
+          <div class="vs-divider">VS</div>
+
+          <!-- Player's Live Canvas Preview -->
+          <div class="preview-panel player-panel">
+            <div class="panel-badge">🧪 YOUR LIVE CANVAS</div>
+            <div class="preview-viewport" id="player-viewport">
+              <div class="player-box" id="player-sandbox-element">
+                <div class="preview-gem ruby-gem">💎</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CSS Code Editor Panel -->
+        <div class="code-editor-panel">
+          <div class="editor-header">
+            <span class="code-filename">challenge.css</span>
+            <div class="header-badges">
+              <span class="power-meter-badge" id="power-badge">Power: 0 DMG</span>
+              <span class="syntax-badge" id="syntax-status">Valid CSS</span>
+            </div>
+          </div>
+          <div class="editor-body">
+            <div class="code-prefix">.container {</div>
+            <textarea id="css-input" class="css-textarea" spellcheck="false" placeholder="/* Write your CSS rules here (or Ctrl+Enter to Attack) */"></textarea>
+            <div class="code-suffix">}</div>
+          </div>
+          <!-- Quick-insert Educational Chips (Hidden in Impossible Mode) -->
+          <div class="quick-chips-bar" id="quick-chips">
+            <span class="chips-label">SUGGESTIONS:</span>
+            <button type="button" class="css-chip" data-css="display: flex;">display: flex;</button>
+            <button type="button" class="css-chip" data-css="justify-content: center;">justify-content: center;</button>
+            <button type="button" class="css-chip" data-css="align-items: center;">align-items: center;</button>
+          </div>
+          <!-- Impossible Mode Warning Notice (Shown when chips are hidden) -->
+          <div class="impossible-notice hidden" id="impossible-notice">
+            🔥 IMPOSSIBLE MODE ACTIVE: Chips locked! You must write pure CSS code manually!
+          </div>
+        </div>
+
+        <!-- Plinth with Large Iconic Stone "ATTACK" Button -->
+        <div class="action-plinth">
+          <button id="btn-attack" class="stone-button attack-button" type="button">
+            <span class="btn-text">⚔️ ATTACK (Ctrl+Enter)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Wing: Greek Pillar, Red Curtain, Menu Plinth -->
+      <aside class="theater-wing wing-right">
+        <div class="curtain-backdrop curtain-right"></div>
+        <div class="pillar pillar-right"></div>
+
+        <div class="wing-menu-container">
+          <button id="btn-menu" class="stone-button menu-button" type="button">
+            <span class="btn-text">📜 MENU</span>
+          </button>
+          <div class="score-display">
+            <div class="score-label">SCORE</div>
+            <div class="score-val" id="player-score">001,250</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- FANTASY BOOK LOADING SCREEN OVERLAY            -->
+    <!-- ============================================== -->
+    <div id="loading-screen" class="loading-screen">
+      <div class="loading-book-wrapper">
+        <div class="book-cover">
+          <div class="book-spine"></div>
+          <div class="book-content">
+            <div class="book-seal">💎</div>
+            <h1 class="book-title">CSS ADVENTURES</h1>
+            <h2 class="book-subtitle">THE STYLE QUEST</h2>
+            
+            <div class="loading-bar-container">
+              <div class="loading-bar-fill" id="loading-bar-fill"></div>
+            </div>
+            <div class="loading-status-text" id="loading-status-text">Binding CSS Selectors...</div>
+
+            <button id="btn-enter-game" class="stone-button attack-button start-quest-btn hidden" type="button">
+              <span class="btn-text">ENTER THE ARENA ➔</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- GAME MODE SELECTION MODAL                      -->
+    <!-- ============================================== -->
+    <div id="mode-modal" class="game-modal hidden">
+      <div class="modal-card mode-select-card">
+        <div class="modal-ribbon">⚔️ SELECT GAME MODE</div>
+        <h2 class="modal-title">Choose Your Challenge</h2>
+        <div class="mode-cards-grid">
+          
+          <!-- Mode 1: Story / Apprentice -->
+          <div class="mode-card" data-mode="story">
+            <div class="mode-icon">📜</div>
+            <div class="mode-name">STORY CAMPAIGN</div>
+            <div class="mode-tagline">Apprentice Mode</div>
+            <p class="mode-desc">Clickable suggestion chips enabled. Progress through Chapter 1 stages with full learning guidance.</p>
+            <button class="stone-button menu-button select-mode-btn" type="button">PLAY STORY</button>
+          </div>
+
+          <!-- Mode 2: Impossible Mode -->
+          <div class="mode-card impossible-card" data-mode="impossible">
+            <div class="mode-badge-pill">🔥 HARDCORE</div>
+            <div class="mode-icon">💀</div>
+            <div class="mode-name">IMPOSSIBLE MODE</div>
+            <div class="mode-tagline">Pure Code Grandmaster</div>
+            <p class="mode-desc"><strong>No suggestion chips!</strong> You must write raw CSS code from memory to attack. Double score reward!</p>
+            <button class="stone-button attack-button select-mode-btn" type="button">PLAY IMPOSSIBLE</button>
+          </div>
+
+          <!-- Mode 3: Time Attack (Blitz) -->
+          <div class="mode-card" data-mode="blitz">
+            <div class="mode-icon">⏳</div>
+            <div class="mode-name">TIME ATTACK</div>
+            <div class="mode-tagline">60-Second Blitz</div>
+            <p class="mode-desc">Fast-paced race against the clock! Cast as many CSS styles as you can before the 60s timer expires!</p>
+            <button class="stone-button menu-button select-mode-btn" type="button">PLAY BLITZ</button>
+          </div>
+
+          <!-- Mode 4: Endless Arena -->
+          <div class="mode-card" data-mode="endless">
+            <div class="mode-icon">🛡️</div>
+            <div class="mode-name">ENDLESS ARENA</div>
+            <div class="mode-tagline">Survival Gauntlet</div>
+            <p class="mode-desc">Endless randomized waves featuring all 7 enemy monsters and bosses. How high can your score climb?</p>
+            <button class="stone-button menu-button select-mode-btn" type="button">PLAY ENDLESS</button>
+          </div>
+
+        </div>
+        <button id="mode-close-btn" class="stone-button menu-button" type="button" style="margin-top: 15px;">
+          <span class="btn-text">RETURN TO BATTLE ✖</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- STAGE ANNOUNCEMENT & VICTORY OVERLAY           -->
+    <!-- ============================================== -->
+    <div id="game-modal" class="game-modal hidden">
+      <div class="modal-card">
+        <div class="modal-ribbon" id="modal-ribbon">STAGE COMPLETE!</div>
+        <h2 class="modal-title" id="modal-title">Box Model Beast Defeated!</h2>
+        <p class="modal-desc" id="modal-desc">You have unlocked the secrets of padding, borders, and flex centering.</p>
+        <div class="modal-reward" id="modal-reward">+1,000 BONUS POINTS</div>
+        <button id="modal-btn" class="stone-button attack-button modal-btn" type="button">
+          <span class="btn-text">CONTINUE ➔</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- EDUCATIONAL CSS CODEX (GRIMOIRE) MODAL         -->
+    <!-- ============================================== -->
+    <div id="codex-modal" class="game-modal hidden">
+      <div class="modal-card codex-card">
+        <div class="modal-ribbon">📖 THE STYLEWORM'S GRIMOIRE</div>
+        <h2 class="modal-title">CSS Educational Codex</h2>
+        <div class="codex-tabs" id="codex-tabs">
+          <button class="codex-tab active" data-tab="flexbox" type="button">📐 Flexbox</button>
+          <button class="codex-tab" data-tab="boxmodel" type="button">📦 Box Model</button>
+          <button class="codex-tab" data-tab="transforms" type="button">✨ Transforms</button>
+        </div>
+        <div class="codex-body" id="codex-body"></div>
+        <button id="codex-close-btn" class="stone-button menu-button codex-close-btn" type="button">
+          <span class="btn-text">CLOSE CODEX ✖</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="progress.js"></script>
+  <script src="auth.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

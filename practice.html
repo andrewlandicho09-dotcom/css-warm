@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Practice Mode — CSS Adventures</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="mode-select.css"/>
+  <style>
+    body { overflow: hidden; }
+    .back-btn { position:fixed;top:16px;left:20px;z-index:100;background:rgba(0,0,0,0.6);border:1.5px solid var(--gold-dim);color:var(--gold);font-family:'Cinzel',serif;font-size:0.75rem;padding:8px 16px;border-radius:20px;cursor:pointer;backdrop-filter:blur(8px);transition:.2s; }
+    .back-btn:hover { border-color:var(--gold-hl);color:var(--gold-hl); }
+
+    .practice-wrap {
+      position:fixed; inset:0; z-index:10;
+      display:flex; flex-direction:column;
+      background: var(--bg-deep);
+      font-family:'Cinzel',serif;
+    }
+
+    /* Header */
+    .prac-header {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 16px; height:48px; min-height:48px;
+      background:rgba(10,8,12,0.95); border-bottom:1px solid rgba(212,175,55,0.3);
+    }
+    .prac-header h1 { font-size:0.85rem; color:var(--gold-hl); letter-spacing:2px; }
+    .prac-actions { display:flex; gap:8px; }
+    .prac-btn {
+      font-family:'Cinzel',serif; font-size:0.65rem; letter-spacing:1px;
+      padding:5px 14px; border-radius:4px; border:none; cursor:pointer;
+      background:rgba(255,255,255,0.08); color:var(--text-main);
+      border:1px solid rgba(255,255,255,0.15);
+      transition:background .2s,border-color .2s;
+    }
+    .prac-btn:hover { background:rgba(255,255,255,0.15); border-color:rgba(255,255,255,0.3); }
+    .prac-btn.primary { background:rgba(212,175,55,0.15);border-color:var(--gold-dim);color:var(--gold); }
+    .prac-btn.primary:hover { background:rgba(212,175,55,0.25); }
+
+    /* Main layout: 3 columns */
+    .prac-body {
+      flex:1; display:grid;
+      grid-template-columns:1fr 1fr 220px;
+      grid-template-rows:1fr;
+      gap:0; overflow:hidden;
+    }
+
+    /* Editor panels */
+    .editor-pane {
+      display:flex; flex-direction:column; border-right:1px solid rgba(255,255,255,0.08); overflow:hidden;
+    }
+    .editor-label {
+      padding:6px 14px; font-size:0.62rem; letter-spacing:2px; text-transform:uppercase;
+      background:rgba(255,255,255,0.03); border-bottom:1px solid rgba(255,255,255,0.07);
+      color:var(--text-dim); display:flex; align-items:center; gap:8px;
+    }
+    .editor-label span.dot { width:8px;height:8px;border-radius:50%;display:inline-block; }
+    .dot-html { background:#e34c26; }
+    .dot-css  { background:#264de4; }
+
+    .code-area {
+      flex:1; width:100%; background:#0d1117;
+      color:#e6edf3; font-family:'Courier New',monospace; font-size:0.82rem;
+      border:none; outline:none; padding:14px; resize:none; line-height:1.6;
+      tab-size:2;
+    }
+
+    /* Preview */
+    .preview-pane {
+      display:flex; flex-direction:column; overflow:hidden;
+    }
+    .preview-label { padding:6px 14px; font-size:0.62rem; letter-spacing:2px; color:var(--text-dim); background:rgba(255,255,255,0.03); border-bottom:1px solid rgba(255,255,255,0.07); }
+    #live-preview { flex:1; border:none; background:#fff; }
+
+    /* Cheat sheet sidebar */
+    .cheat-pane {
+      border-left:1px solid rgba(255,255,255,0.08); overflow-y:auto;
+      display:flex; flex-direction:column;
+    }
+    .cheat-title { padding:8px 12px; font-size:0.62rem; letter-spacing:2px; color:var(--gold); background:rgba(212,175,55,0.07); border-bottom:1px solid rgba(212,175,55,0.15); }
+    .cheat-section { padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.05); }
+    .cheat-section h4 { font-size:0.6rem; letter-spacing:1.5px; color:var(--text-dim); margin-bottom:6px; text-transform:uppercase; }
+    .cheat-prop {
+      font-family:'Courier New',monospace; font-size:0.68rem; color:#89c2d9;
+      cursor:pointer; padding:2px 4px; border-radius:3px;
+      display:block; transition:background .15s;
+    }
+    .cheat-prop:hover { background:rgba(137,194,217,0.12); }
+    .cheat-val { color:#ce9178; }
+
+    /* Snippet buttons */
+    .snippet-btn {
+      display:block; width:100%; text-align:left; margin-bottom:4px;
+      font-family:'Courier New',monospace; font-size:0.65rem; color:#9ece6a;
+      background:rgba(158,206,106,0.07); border:1px solid rgba(158,206,106,0.15);
+      border-radius:4px; padding:4px 8px; cursor:pointer;
+      transition:background .15s;
+    }
+    .snippet-btn:hover { background:rgba(158,206,106,0.15); }
+
+    /* Status bar */
+    .status-bar { height:24px; background:rgba(0,0,0,0.6); border-top:1px solid rgba(255,255,255,0.07); display:flex; align-items:center; padding:0 12px; gap:16px; }
+    .status-item { font-family:'Courier New',monospace; font-size:0.6rem; color:var(--text-dim); }
+    .status-item.ok { color:#2ecc71; }
+    .status-item.err { color:#e74c3c; }
+  </style>
+</head>
+<body>
+<div class="bg-layer" style="filter:brightness(0.08) saturate(0.3)"></div>
+
+<button class="back-btn" onclick="window.location.href='index.html'">← Back</button>
+
+<div class="practice-wrap">
+  <div class="prac-header">
+    <h1>🧪 PRACTICE MODE — CSS Sandbox</h1>
+    <div class="prac-actions">
+      <button class="prac-btn" onclick="resetCode()">↺ Reset</button>
+      <button class="prac-btn" onclick="saveSnippet()">💾 Save</button>
+      <button class="prac-btn primary" onclick="runCode()">▶ Run (Ctrl+Enter)</button>
+    </div>
+  </div>
+
+  <div class="prac-body">
+    <!-- HTML Editor -->
+    <div class="editor-pane">
+      <div class="editor-label"><span class="dot dot-html"></span>HTML</div>
+      <textarea class="code-area" id="html-editor" spellcheck="false">&lt;div class="container"&gt;
+  &lt;div class="box box-1"&gt;Box 1&lt;/div&gt;
+  &lt;div class="box box-2"&gt;Box 2&lt;/div&gt;
+  &lt;div class="box box-3"&gt;Box 3&lt;/div&gt;
+&lt;/div&gt;</textarea>
+    </div>
+
+    <!-- CSS Editor -->
+    <div class="editor-pane">
+      <div class="editor-label"><span class="dot dot-css"></span>CSS</div>
+      <textarea class="code-area" id="css-editor" spellcheck="false">/* Try it out! */
+body {
+  font-family: Arial, sans-serif;
+  padding: 20px;
+  background: #f0f0f0;
+}
+
+.container {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+}
+
+.box {
+  padding: 20px 32px;
+  border-radius: 6px;
+  font-weight: bold;
+  color: white;
+  text-align: center;
+}
+
+.box-1 { background: #e74c3c; }
+.box-2 { background: #2ecc71; }
+.box-3 { background: #3498db; }</textarea>
+    </div>
+
+    <!-- Live Preview -->
+    <div class="preview-pane">
+      <div class="preview-label">👁 LIVE PREVIEW</div>
+      <iframe id="live-preview"></iframe>
+    </div>
+
+    <!-- Cheat Sheet -->
+    <div class="cheat-pane">
+      <div class="cheat-title">📋 CSS CHEAT SHEET</div>
+
+      <div class="cheat-section">
+        <h4>Quick Snippets</h4>
+        <button class="snippet-btn" onclick="insertSnippet('display: flex;\njustify-content: center;\nalign-items: center;')">Flex Center</button>
+        <button class="snippet-btn" onclick="insertSnippet('display: grid;\ngrid-template-columns: 1fr 1fr;\ngap: 16px;')">Grid 2-col</button>
+        <button class="snippet-btn" onclick="insertSnippet('position: absolute;\ntop: 50%;\nleft: 50%;\ntransform: translate(-50%, -50%);')">Center Absolute</button>
+        <button class="snippet-btn" onclick="insertSnippet('border-radius: 50%;')">Circle</button>
+        <button class="snippet-btn" onclick="insertSnippet('box-shadow: 0 4px 16px rgba(0,0,0,0.2);')">Box Shadow</button>
+        <button class="snippet-btn" onclick="insertSnippet('transition: all 0.3s ease;')">Transition</button>
+        <button class="snippet-btn" onclick="insertSnippet('background: linear-gradient(135deg, #667eea, #764ba2);')">Gradient</button>
+      </div>
+
+      <div class="cheat-section">
+        <h4>Display</h4>
+        <code class="cheat-prop">display: <span class="cheat-val">flex</span></code>
+        <code class="cheat-prop">display: <span class="cheat-val">grid</span></code>
+        <code class="cheat-prop">display: <span class="cheat-val">block</span></code>
+        <code class="cheat-prop">display: <span class="cheat-val">none</span></code>
+      </div>
+
+      <div class="cheat-section">
+        <h4>Flexbox</h4>
+        <code class="cheat-prop">flex-direction: <span class="cheat-val">row</span></code>
+        <code class="cheat-prop">justify-content: <span class="cheat-val">center</span></code>
+        <code class="cheat-prop">align-items: <span class="cheat-val">center</span></code>
+        <code class="cheat-prop">flex-wrap: <span class="cheat-val">wrap</span></code>
+        <code class="cheat-prop">gap: <span class="cheat-val">16px</span></code>
+      </div>
+
+      <div class="cheat-section">
+        <h4>Box Model</h4>
+        <code class="cheat-prop">margin: <span class="cheat-val">0 auto</span></code>
+        <code class="cheat-prop">padding: <span class="cheat-val">16px</span></code>
+        <code class="cheat-prop">border: <span class="cheat-val">2px solid #333</span></code>
+        <code class="cheat-prop">border-radius: <span class="cheat-val">8px</span></code>
+        <code class="cheat-prop">width: <span class="cheat-val">100%</span></code>
+      </div>
+
+      <div class="cheat-section">
+        <h4>Typography</h4>
+        <code class="cheat-prop">font-size: <span class="cheat-val">1.2rem</span></code>
+        <code class="cheat-prop">font-weight: <span class="cheat-val">700</span></code>
+        <code class="cheat-prop">text-align: <span class="cheat-val">center</span></code>
+        <code class="cheat-prop">color: <span class="cheat-val">#333</span></code>
+        <code class="cheat-prop">line-height: <span class="cheat-val">1.6</span></code>
+      </div>
+
+      <div class="cheat-section">
+        <h4>Backgrounds</h4>
+        <code class="cheat-prop">background: <span class="cheat-val">#fff</span></code>
+        <code class="cheat-prop">background-size: <span class="cheat-val">cover</span></code>
+        <code class="cheat-prop">opacity: <span class="cheat-val">0.8</span></code>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span class="status-item ok" id="status-ok">✓ No errors</span>
+    <span class="status-item" id="status-chars">0 chars</span>
+    <span class="status-item">Ctrl+Enter to run</span>
+  </div>
+</div>
+
+<script>
+  const htmlEd = document.getElementById('html-editor');
+  const cssEd  = document.getElementById('css-editor');
+  const preview = document.getElementById('live-preview');
+
+  function runCode() {
+    const html = htmlEd.value;
+    const css  = cssEd.value;
+    const doc  = `<!DOCTYPE html><html><head><style>${css}</style></head><body>${html}</body></html>`;
+    preview.srcdoc = doc;
+    document.getElementById('status-chars').textContent = css.length + ' chars';
+  }
+
+  function resetCode() {
+    htmlEd.value = `<div class="container">\n  <div class="box box-1">Box 1</div>\n  <div class="box box-2">Box 2</div>\n  <div class="box box-3">Box 3</div>\n</div>`;
+    cssEd.value  = `.container { display: flex; gap: 16px; padding: 20px; }\n.box { padding: 20px 32px; border-radius: 6px; font-weight: bold; color: white; }\n.box-1 { background: #e74c3c; }\n.box-2 { background: #2ecc71; }\n.box-3 { background: #3498db; }`;
+    runCode();
+  }
+
+  function insertSnippet(text) {
+    const ta = cssEd;
+    const start = ta.selectionStart;
+    ta.value = ta.value.slice(0,start) + '\n' + text + '\n' + ta.value.slice(start);
+    ta.selectionStart = ta.selectionEnd = start + text.length + 2;
+    ta.focus(); runCode();
+  }
+
+  function saveSnippet() {
+    const snippets = JSON.parse(localStorage.getItem('css_snippets')||'[]');
+    snippets.push({ html:htmlEd.value, css:cssEd.value, date:new Date().toISOString() });
+    localStorage.setItem('css_snippets', JSON.stringify(snippets));
+    alert('Snippet saved! (' + snippets.length + ' total)');
+  }
+
+  // Live update on typing
+  let debounce;
+  [htmlEd, cssEd].forEach(el => el.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(runCode, 350);
+    document.getElementById('status-chars').textContent = cssEd.value.length + ' chars';
+  }));
+
+  // Ctrl+Enter shortcut
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey||e.metaKey) && e.key==='Enter') { e.preventDefault(); runCode(); }
+  });
+
+  // Tab key in textareas
+  [htmlEd, cssEd].forEach(ta => {
+    ta.addEventListener('keydown', e => {
+      if (e.key==='Tab') {
+        e.preventDefault();
+        const s=ta.selectionStart, end=ta.selectionEnd;
+        ta.value=ta.value.slice(0,s)+'  '+ta.value.slice(end);
+        ta.selectionStart=ta.selectionEnd=s+2;
+      }
+    });
+  });
+
+  // Initial run
+  runCode();
+</script>
+</body>
+</html>
