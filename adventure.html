@@ -9,19 +9,24 @@
   <style>
     /* ── Adventure-specific styles ─────────────────────────── */
     .adv-header {
-      text-align: center; padding-top: 80px; padding-bottom: 0;
+      text-align: center; padding-top: 24px; padding-bottom: 12px;
     }
-    .adv-header h1 { font-size: clamp(1.8rem,5vw,3rem); color: var(--gold-hl); letter-spacing:3px; }
-    .adv-header p  { color: var(--text-dim); font-size: 0.85rem; margin-top:8px; }
+    .adv-header h1 { font-family: var(--font-display); font-size: clamp(1.8rem,5vw,3rem); color: var(--gold-hl); letter-spacing:2px; }
+    .adv-header p  { color: var(--text-dim); font-size: 0.92rem; margin-top:8px; max-width: 520px; margin-left: auto; margin-right: auto; line-height: 1.5; }
 
-    .back-btn {
-      position:fixed; top:16px; left:20px; z-index:100;
-      background: rgba(0,0,0,0.6); border:1.5px solid var(--gold-dim);
-      color:var(--gold); font-family:'Cinzel',serif; font-size:0.75rem;
-      padding:8px 16px; border-radius:20px; cursor:pointer; backdrop-filter:blur(8px);
-      transition: border-color .2s, color .2s;
+    .adv-topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 20px; pointer-events: none;
     }
-    .back-btn:hover { border-color:var(--gold-hl); color:var(--gold-hl); }
+    .back-btn {
+      pointer-events: auto;
+      background: rgba(14,11,20,0.85); border:1px solid var(--gold-dim);
+      color:var(--gold-hl); font-family: var(--font-sans); font-weight: 600; font-size:0.8rem;
+      padding:8px 16px; border-radius:20px; cursor:pointer; backdrop-filter:blur(10px);
+      transition: border-color .2s, color .2s, transform .15s;
+    }
+    .back-btn:hover { border-color:var(--gold-hl); color:#fff; transform: translateY(-1px); }
 
     /* Level map path */
     .level-map {
@@ -137,8 +142,10 @@
 <div class="bg-overlay"></div>
 <div class="particles" id="particles"></div>
 
-<button class="back-btn" onclick="window.location.href='index.html'">← Back</button>
-<button class="back-btn" style="left: auto; right: 20px;" onclick="PlayerProgress.openProfileModal()" title="View Player Profile & Streak">🧙‍♂️ Profile <span id="adv-streak-badge" style="color:#ff7675;">🔥 1d</span></button>
+<div class="adv-topbar">
+  <button class="back-btn" onclick="window.location.href='index.html'">← Back</button>
+  <button class="back-btn" onclick="PlayerProgress.openProfileModal()" title="View Player Profile & Streak">🧙‍♂️ Profile <span id="adv-streak-badge" style="color:#ff7675;">🔥 1d</span></button>
+</div>
 
 <main class="main-wrap" style="gap:0; padding-top:80px;">
 
@@ -275,6 +282,16 @@
 
   document.getElementById('detail-close').addEventListener('click', () => {
     document.getElementById('level-detail').classList.remove('open');
+  });
+  document.getElementById('level-detail').addEventListener('click', (e) => {
+    if (e.target.id === 'level-detail') {
+      document.getElementById('level-detail').classList.remove('open');
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.getElementById('level-detail').classList.remove('open');
+    }
   });
 
   function startLevel() {

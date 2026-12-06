@@ -38,7 +38,7 @@ window.PlayerProgress = (() => {
       lastDate: new Date().toDateString(),
       totalWins: legacyAdv.completedLevels ? legacyAdv.completedLevels.length : 0,
       totalLosses: 0,
-      topicWins: { 'CSS Intro': 1 },
+      topicWins: {},
       topicLosses: {},
       sessionWins: 0,
       sessionLosses: 0,
@@ -46,6 +46,36 @@ window.PlayerProgress = (() => {
       completedLessons: legacyLessons,
       completedAdventureLevels: legacyAdv.completedLevels || []
     };
+  }
+
+  function completeAdventureLevel(levelId, stars = 3) {
+    const advKey = 'css_adv_progress';
+    let adv;
+    try {
+      adv = JSON.parse(localStorage.getItem(advKey) || '{"completedLevels":[],"currentLevel":0,"stars":{}}');
+    } catch (e) {
+      adv = { completedLevels: [], currentLevel: 0, stars: {} };
+    }
+    if (!Array.isArray(adv.completedLevels)) adv.completedLevels = [];
+    if (!adv.stars || typeof adv.stars !== 'object') adv.stars = {};
+
+    if (!adv.completedLevels.includes(levelId)) {
+      adv.completedLevels.push(levelId);
+    }
+    adv.stars[levelId] = Math.max(adv.stars[levelId] || 0, stars);
+    if (levelId >= (adv.currentLevel || 0)) {
+      adv.currentLevel = Math.min(7, levelId + 1);
+    }
+    localStorage.setItem(advKey, JSON.stringify(adv));
+
+    const p = load();
+    if (!Array.isArray(p.completedAdventureLevels)) p.completedAdventureLevels = [];
+    if (!p.completedAdventureLevels.includes(levelId)) {
+      p.completedAdventureLevels.push(levelId);
+    }
+    save(p);
+    updateAllUI();
+    return adv;
   }
 
   function load() {
@@ -195,10 +225,14 @@ window.PlayerProgress = (() => {
 
     const diffLevel = getDifficulty('CSS General');
     const diffNames = ['Novice (Level 1)', 'Easy (Level 2-3)', 'Intermediate (Level 4-5)', 'Challenging (Level 6-8)', 'Master (Level 9+)'];
+    const totalLessonsCount = (window.W3_LESSONS && window.W3_LESSONS.length) || 97;
+    const playerName = (window.AuthManager && AuthManager.currentUser && AuthManager.currentUser.displayName)
+      ? AuthManager.currentUser.displayName
+      : 'Player Lex';
 
     modal.innerHTML = `
       <div class="profile-modal-card">
-        <button class="profile-close-btn" onclick="PlayerProgress.closeProfileModal()">✕</button>
+        <button class="profile-close-btn" onclick="PlayerProgress.closeProfileModal()" aria-label="Close Profile">✕</button>
         
         <div class="profile-header">
           <div class="profile-avatar-wrap">
@@ -206,7 +240,7 @@ window.PlayerProgress = (() => {
             <div class="profile-level-badge">LV ${p.level}</div>
           </div>
           <div class="profile-meta">
-            <h2 class="profile-name">Player Lex</h2>
+            <h2 class="profile-name">${playerName.replace(/</g, '&lt;')}</h2>
             <div class="profile-title">${title}</div>
             <div class="profile-streak-pill">
               🔥 <strong>${p.streak} Day Streak</strong> — Keep styling daily!
@@ -241,17 +275,17 @@ window.PlayerProgress = (() => {
             <div class="pstat-lbl">Win Streak</div>
           </div>
           <div class="pstat-item">
-            <div class="pstat-val">${(p.completedLessons || []).length}/10</div>
+            <div class="pstat-val">${(p.completedLessons || []).length}/${totalLessonsCount}</div>
             <div class="pstat-lbl">Lessons Passed</div>
           </div>
         </div>
 
-        <!-- AI Adaptive Intelligence Status -->
+        <!-- Adaptive Difficulty Status -->
         <div class="profile-ai-box">
-          <div class="ai-box-title">🤖 NVIDIA AI Adaptive Difficulty Status</div>
+          <div class="ai-box-title">⚡ Adaptive Difficulty Engine</div>
           <div class="ai-box-content">
             <div class="ai-stat-row">
-              <span class="ai-key">Current AI Problem Tier:</span>
+              <span class="ai-key">Current Problem Tier:</span>
               <span class="ai-val highlight">${diffNames[diffLevel - 1] || 'Dynamic'}</span>
             </div>
             <div class="ai-stat-row">
@@ -259,7 +293,7 @@ window.PlayerProgress = (() => {
               <span class="ai-val">${weak.length > 0 ? 'Practicing: ' + weak.join(', ') : 'All evaluated topics solid! Ready for higher difficulty.'}</span>
             </div>
             <p class="ai-desc">
-              The NVIDIA AI model evaluates your wins, accuracy, and EXP to deliver problems customized precisely to your skill level.
+              Evaluates your battle wins, accuracy, and EXP to calibrate CSS challenges to your current skill tier.
             </p>
           </div>
         </div>
@@ -313,6 +347,41 @@ window.PlayerProgress = (() => {
 
     const statLessons = document.getElementById('stat-lessons');
     if (statLessons) statLessons.textContent = (p.completedLessons || []).length;
+
+    // Header badges across index, adventure, and learn pages
+    const headerLevel = document.getElementById('header-level-badge');
+    if (headerLevel) headerLevel.textContent = `LV. ${p.level}`;
+
+    ['header-streak-badge', 'adv-streak-badge', 'learn-streak-badge'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = `🔥 ${p.streak}d`;
+    });
+  }
+
+  function showToast(msg, type = 'info') {
+    let toast = document.getElementById('global-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'global-toast';
+      toast.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:100000;max-width:360px;padding:12px 18px;border-radius:10px;font-family:"Nunito",sans-serif;font-size:0.84rem;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,0.6);transition:opacity 0.25s ease,transform 0.25s ease;opacity:0;transform:translateY(10px);pointer-events:none;';
+      document.body.appendChild(toast);
+    }
+    const palette = {
+      success: { bg: '#132a1d', border: '#2ecc71', color: '#a7f3d0' },
+      error:   { bg: '#2c1215', border: '#e74c3c', color: '#fecaca' },
+      info:    { bg: '#1b1626', border: '#d4af37', color: '#f5d77f' }
+    }[type] || { bg: '#1b1626', border: '#d4af37', color: '#f5d77f' };
+    toast.style.background = palette.bg;
+    toast.style.border = `1.5px solid ${palette.border}`;
+    toast.style.color = palette.color;
+    toast.textContent = msg;
+    toast.style.opacity = '1';
+    toast.style.transform = 'translateY(0)';
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateY(10px)';
+    }, 3200);
   }
 
   // Ensure modal styling is loaded
@@ -550,6 +619,7 @@ window.PlayerProgress = (() => {
     save,
     addXP,
     recordResult,
+    completeAdventureLevel,
     updateStreak,
     getWeakTopics,
     getDifficulty,
@@ -558,6 +628,7 @@ window.PlayerProgress = (() => {
     openProfileModal,
     closeProfileModal,
     updateAllUI,
+    showToast,
     XP_TABLE,
     LEVEL_TITLES
   };

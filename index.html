@@ -93,11 +93,11 @@
         <div class="card-badge">LESSONS</div>
         <h2 class="card-title">Learn CSS</h2>
         <p class="card-desc">Structured CSS lessons based on W3Schools. Read, understand, then test yourself with interactive exercises. Track your progress.</p>
-        <div class="lesson-list-preview">
-          <div class="lp-item done">✅ CSS Introduction</div>
-          <div class="lp-item done">✅ CSS Selectors</div>
-          <div class="lp-item current">▶️ CSS Colors</div>
-          <div class="lp-item">📌 CSS Backgrounds</div>
+        <div class="lesson-list-preview" id="learn-preview">
+          <div class="lp-item current">▶ CSS HOME</div>
+          <div class="lp-item">○ CSS Introduction</div>
+          <div class="lp-item">○ CSS Syntax</div>
+          <div class="lp-item">○ CSS Selectors</div>
         </div>
         <button class="card-btn btn-learn">📖 Start Learning</button>
       </div>
@@ -131,7 +131,7 @@
 
   <!-- FOOTER -->
   <footer class="site-footer">
-    <span>CSS Adventures &copy; 2026 &nbsp;|&nbsp; 🤖 AI Challenges powered by NVIDIA</span>
+    <span>CSS Adventures &copy; 2026 &nbsp;|&nbsp; Interactive CSS Learning, Arena &amp; Sandbox</span>
   </footer>
 
   <!-- AUTH MODAL (simple) -->
@@ -149,14 +149,16 @@
     </div>
   </div>
 
+  <script src="w3_lessons.js"></script>
   <script src="progress.js"></script>
   <script src="auth.js"></script>
   <script>
     // ── Particle Background ──────────────────────────────────────────────
     (function spawnParticles() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const container = document.getElementById('particles');
       const symbols = ['{ }', '.css', '#id', '➤', '⚡', '💎', '✦', '⟨/⟩'];
-      for (let i = 0; i < 28; i++) {
+      for (let i = 0; i < 16; i++) {
         const p = document.createElement('span');
         p.className = 'particle';
         p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
@@ -164,12 +166,28 @@
           left:${Math.random()*100}%;
           top:${Math.random()*100}%;
           animation-delay:${(Math.random()*8).toFixed(2)}s;
-          animation-duration:${(6+Math.random()*8).toFixed(2)}s;
-          font-size:${(0.65+Math.random()*0.6).toFixed(2)}rem;
-          opacity:${(0.08+Math.random()*0.15).toFixed(2)};
+          animation-duration:${(7+Math.random()*8).toFixed(2)}s;
+          font-size:${(0.65+Math.random()*0.45).toFixed(2)}rem;
+          opacity:${(0.06+Math.random()*0.12).toFixed(2)};
         `;
         container.appendChild(p);
       }
+    })();
+
+    // ── Subtle 3D Card Tilt ──────────────────────────────────────────────
+    (function initCardTilt() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      document.querySelectorAll('.mode-card').forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const r = card.getBoundingClientRect();
+          const rx = (((e.clientY - r.top) / r.height) - 0.5) * -6;
+          const ry = (((e.clientX - r.left) / r.width) - 0.5) * 6;
+          card.style.transform = `translateY(-6px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      });
     })();
 
     // ── Mode Navigation ───────────────────────────────────────────────────
@@ -200,7 +218,7 @@
       if (window.AuthManager) AuthManager.signOut();
     });
 
-    // ── Load progress pips from localStorage ─────────────────────────────
+    // ── Load progress pips & learn preview from localStorage ─────────────
     (function loadProgressPips() {
       const progress = JSON.parse(localStorage.getItem('css_adv_progress') || '{"completedLevels":[],"currentLevel":0}');
       const pips = document.querySelectorAll('.level-pip');
@@ -214,6 +232,22 @@
           pip.classList.add('locked');
         }
       });
+
+      const learnEl = document.getElementById('learn-preview');
+      if (learnEl && Array.isArray(window.W3_LESSONS)) {
+        const completed = JSON.parse(localStorage.getItem('css_learn_progress') || '[]');
+        const nextIdx = window.W3_LESSONS.findIndex((_, idx) => !completed.includes(idx));
+        const start = Math.max(0, Math.min(nextIdx === -1 ? window.W3_LESSONS.length - 4 : Math.max(0, nextIdx - 1), window.W3_LESSONS.length - 4));
+        const slice = window.W3_LESSONS.slice(start, start + 4);
+        learnEl.innerHTML = slice.map((l, offset) => {
+          const idx = start + offset;
+          const isDone = completed.includes(idx);
+          const isCurr = idx === nextIdx;
+          const cls = isDone ? 'done' : isCurr ? 'current' : '';
+          const icon = isDone ? '✅' : isCurr ? '▶' : '○';
+          return `<div class="lp-item ${cls}">${icon} ${l.title}</div>`;
+        }).join('');
+      }
     })();
   </script>
 </body>

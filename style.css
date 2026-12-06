@@ -102,6 +102,18 @@ html, body {
   transform: scale(1.1);
 }
 
+.home-pill-btn {
+  width: auto;
+  border-radius: 16px;
+  padding: 0 12px;
+  font-size: 0.75rem;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  color: var(--gold-highlight);
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+}
+
 .mode-badge {
   background: #110904;
   border: 1.5px solid var(--gold-main);
@@ -636,9 +648,9 @@ html, body {
   border: 1px solid #74b9ff;
   color: #fff;
   font-family: 'Cinzel', serif;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  padding: 3px 10px;
+  padding: 4px 12px;
   border-radius: 4px;
   cursor: pointer;
   white-space: nowrap;
@@ -1506,3 +1518,33 @@ html, body {
 }
 
 .codex-insert-btn:hover { background: var(--gold-main); color: #2b1810; font-weight: bold; }
+
+/* ==========================================================================
+   RESPONSIVE BATTLE ARENA (TABLET & MOBILE)
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .theater-wing { width: 108px; padding: 6px; }
+  .attack-button { font-size: 1.05rem; padding: 8px 32px; }
+  .character-title { font-size: 1rem; }
+  .heart { font-size: 1.1rem; }
+}
+
+@media (max-width: 768px) {
+  html, body { overflow-y: auto; }
+  .fullscreen-container { height: auto; min-height: 100vh; overflow: visible; }
+  .game-header { height: auto; min-height: 52px; flex-wrap: wrap; padding: 8px 12px; gap: 8px; }
+  .player-hud, .enemy-hud { flex-wrap: wrap; gap: 6px; }
+  .battle-arena { height: 240px; min-height: 220px; padding: 0 12px 18px; }
+  .sprite { height: 150px; }
+  .floating-speech-bubble { max-width: 160px; white-space: normal; text-align: center; font-size: 0.78rem; top: -40px; }
+  .challenge-stage { height: auto; min-height: 0; flex-direction: column; overflow: visible; }
+  .theater-wing { width: 100%; flex-direction: row; justify-content: space-around; padding: 10px; }
+  .pillar { display: none; }
+  .pedestals-container { flex-direction: row; justify-content: center; gap: 14px; }
+  .wing-menu-container { flex-direction: row; justify-content: center; gap: 14px; }
+  .challenge-center-board { border-left: none; border-right: none; border-top: 2px solid var(--gold-shadow); border-bottom: 2px solid var(--gold-shadow); padding: 12px; }
+  .preview-duo-container { flex-direction: column; gap: 8px; }
+  .vs-divider { display: none; }
+  .attack-button { width: 100%; padding: 10px 16px; font-size: 1rem; }
+  .book-cover { width: 92vw; height: auto; min-height: 300px; padding: 24px 20px; }
+}

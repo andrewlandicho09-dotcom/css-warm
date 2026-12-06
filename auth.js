@@ -59,13 +59,19 @@ window.AuthManager = (function() {
 
   function signInWithGoogle() {
     if (!isConfigured) {
-      alert('⚠️ Firebase is not configured yet.\n\nTo enable Google Sign-In:\n1. Create a Firebase project at console.firebase.google.com\n2. Enable Google authentication\n3. Add your config to auth.js\n\nFor now, your progress is saved locally on this device.');
+      if (window.PlayerProgress && PlayerProgress.showToast) {
+        PlayerProgress.showToast('Firebase not configured — progress is saved locally on this device.', 'info');
+      }
+      const modal = document.getElementById('auth-modal');
+      if (modal) modal.classList.add('hidden');
       return;
     }
     const provider = new firebase.auth.GoogleAuthProvider();
     firebase.auth().signInWithPopup(provider).catch(err => {
       console.error('[Auth] Sign-in error:', err);
-      alert('Sign-in failed: ' + err.message);
+      if (window.PlayerProgress && PlayerProgress.showToast) {
+        PlayerProgress.showToast('Sign-in failed: ' + err.message, 'error');
+      }
     });
   }
 
@@ -106,7 +112,7 @@ window.AuthManager = (function() {
     } else {
       if (userInfo)    userInfo.classList.add('hidden');
       if (signInBtn)   signInBtn.classList.remove('hidden');
-      if (progSummary) progSummary && progSummary.classList.add('hidden');
+      if (progSummary) progSummary.classList.remove('hidden');
     }
   }
 

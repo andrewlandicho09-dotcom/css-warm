@@ -314,6 +314,27 @@ const PlayerProgress = window.PlayerProgress;
           chips: ["display: flex;", "justify-content: center;", "border-radius: 50%;", "transform: scale(1.3);"]
         }
       ]
+    },
+    {
+      id: "typography-tyrant",
+      name: "The Typography Tyrant",
+      topic: "CSS Text Styling & Typography",
+      sprite: "assets/enimies/5c26c4a8-58b4-423d-8e37-92ce1ad1f296.png",
+      heartsColor: "💎",
+      maxHp: 6,
+      bg: "assets/background/cc2958a1-794a-4f2a-bc28-e62411e645c5.png",
+      speechIntro: "My serif decrees are absolute! None shall restyle my text!",
+      speechHit: "GAAAH! Such crisp letter-spacing and alignment!",
+      speechOuch: "My hierarchy is crumbling!",
+      challenges: [
+        {
+          task: "Center the text, make it gold, and set bold 700 weight with uppercase!",
+          hint: "Use 'text-align: center;', 'color: gold;', 'font-weight: 700;', and 'text-transform: uppercase;'.",
+          targetStyleText: "display: flex; justify-content: center; align-items: center; text-align: center; color: gold; font-weight: 700; text-transform: uppercase;",
+          targetRules: { "text-align": ["center"], "color": ["gold", "#ffd700"], "font-weight": ["700", "bold"], "text-transform": ["uppercase"] },
+          chips: ["text-align: center;", "color: gold;", "font-weight: 700;", "text-transform: uppercase;"]
+        }
+      ]
     }
   ];
 
@@ -343,7 +364,9 @@ const PlayerProgress = window.PlayerProgress;
       scorePct: 0,
       damage: 0,
       isCrit: false
-    }
+    },
+    activeChallenge: null,
+    shieldUsedThisStage: false
   };
 
   // DOM Elements Cache
@@ -398,92 +421,81 @@ const PlayerProgress = window.PlayerProgress;
     return ENEMY_ROSTER[state.stageIndex % ENEMY_ROSTER.length];
   }
 
-  // ── NVIDIA AI Challenge Generator ──────────────────────────────────────
-  const NVIDIA_API_KEY = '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';
-  const NVIDIA_API_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
+  // ── Adaptive Challenge Generator (Secure Local Engine + Optional Proxy) ──
+  // Never store API keys in client-side JS. Set window.CSS_ADV_AI_ENDPOINT to use a backend proxy.
+  function deriveTargetRules(styleText) {
+    const rules = {};
+    (styleText || '').split(';').forEach(decl => {
+      const idx = decl.indexOf(':');
+      if (idx === -1) return;
+      const prop = cleanVal(decl.slice(0, idx));
+      const val = cleanVal(decl.slice(idx + 1));
+      if (prop && val) rules[prop] = [val];
+    });
+    return rules;
+  }
+
+  const ADAPTIVE_BANK = {
+    1: [
+      { task: 'Give the container a fiery crimson background!', hint: 'Use background-color: #e74c3c;', targetStyleText: 'background-color: #e74c3c; display: flex; justify-content: center; align-items: center;', chips: ['background-color: #e74c3c;', 'background-color: #3498db;', 'display: flex;', 'align-items: center;'] },
+      { task: 'Tint the arena with a royal sapphire background!', hint: 'Use background-color: #2980b9;', targetStyleText: 'background-color: #2980b9; display: flex; justify-content: center; align-items: center;', chips: ['background-color: #2980b9;', 'color: white;', 'display: flex;', 'justify-content: center;'] }
+    ],
+    2: [
+      { task: 'Forge a golden border with rounded corners!', hint: 'Use border: 3px solid gold; and border-radius: 12px;', targetStyleText: 'border: 3px solid gold; border-radius: 12px; display: flex; justify-content: center; align-items: center;', chips: ['border: 3px solid gold;', 'border-radius: 12px;', 'display: flex;', 'justify-content: center;'] },
+      { task: 'Add generous padding and an emerald border!', hint: 'Use padding: 16px; and border: 2px solid #2ecc71;', targetStyleText: 'padding: 16px; border: 2px solid #2ecc71; display: flex; justify-content: center; align-items: center;', chips: ['padding: 16px;', 'border: 2px solid #2ecc71;', 'display: flex;', 'align-items: center;'] }
+    ],
+    3: [
+      { task: 'Center the gem with flexbox mastery!', hint: 'display: flex; justify-content: center; align-items: center;', targetStyleText: 'display: flex; justify-content: center; align-items: center; gap: 10px;', chips: ['display: flex;', 'justify-content: center;', 'align-items: center;', 'gap: 10px;'] },
+      { task: 'Align the gem to the right end of the flex container!', hint: 'Use display: flex; justify-content: flex-end; align-items: center;', targetStyleText: 'display: flex; justify-content: flex-end; align-items: center;', chips: ['display: flex;', 'justify-content: flex-end;', 'align-items: center;', 'flex-direction: row;'] }
+    ],
+    4: [
+      { task: 'Stack in a column and add a teal glow shield!', hint: 'flex-direction: column; box-shadow: 0 0 20px teal;', targetStyleText: 'display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 0 20px teal; border-radius: 8px;', chips: ['display: flex;', 'flex-direction: column;', 'box-shadow: 0 0 20px teal;', 'border-radius: 8px;'] },
+      { task: 'Craft a circular badge with a glowing gold shadow!', hint: 'border-radius: 50%; box-shadow: 0 0 20px gold;', targetStyleText: 'display: flex; justify-content: center; align-items: center; border-radius: 50%; box-shadow: 0 0 20px gold;', chips: ['display: flex;', 'border-radius: 50%;', 'box-shadow: 0 0 20px gold;', 'justify-content: center;'] }
+    ],
+    5: [
+      { task: 'Rotate and scale the talisman for the final blow!', hint: 'transform: rotate(15deg) scale(1.2); box-shadow: 0 0 30px gold;', targetStyleText: 'display: flex; justify-content: center; align-items: center; transform: rotate(15deg) scale(1.2); box-shadow: 0 0 30px gold; border-radius: 50%;', chips: ['transform: rotate(15deg) scale(1.2);', 'box-shadow: 0 0 30px gold;', 'border-radius: 50%;', 'display: flex;'] }
+    ]
+  };
 
   async function generateAIChallenge(topic) {
     const p = PlayerProgress.load();
     const difficulty = PlayerProgress.getDifficulty(topic);
-    const weakTopics = PlayerProgress.getWeakTopics();
-    const isWeak = weakTopics.includes(topic);
-    // Invalidate cache if player leveled up (use level in key)
-    const cacheKey = `ai_ch_${topic.replace(/\s/g,'_')}_lv${p.level}_d${difficulty}`;
-    const cached = sessionStorage.getItem(cacheKey);
-    if (cached) { try { return JSON.parse(cached); } catch(e) {} }
+    const tier = Math.min(Math.max(difficulty, 1), 5);
+    const pool = ADAPTIVE_BANK[tier] || ADAPTIVE_BANK[3];
+    const pick = pool[Math.floor(Math.random() * pool.length)];
 
-    if (el.questInstruction) el.questInstruction.textContent = '🤖 Generating AI challenge...';
-
-    const diffDesc = {
-      1: 'BEGINNER: use ONE simple property only (color, background-color, font-size, or padding)',
-      2: 'EASY: use 2 properties (border + border-radius, or margin + padding)',
-      3: 'INTERMEDIATE: use flexbox centering (display:flex + justify-content + align-items)',
-      4: 'CHALLENGING: combine flexbox + transform or box-shadow + border-radius',
-      5: 'ADVANCED: combine 5+ properties including transform, gradients, and complex layout'
-    }[difficulty] || 'INTERMEDIATE';
-
-    const prompt = `You are a CSS learning game AI. Generate a fun CSS challenge.
-
-PLAYER STATS: Level ${p.level} (${PlayerProgress.getTitle(p.level)}) | XP: ${p.xp} | Wins: ${p.totalWins} | Losses: ${p.totalLosses}
-TOPIC: "${topic}" | STRUGGLING: ${isWeak ? 'YES - make it easier to rebuild confidence' : 'NO'}
-DIFFICULTY: ${diffDesc}
-
-Respond with ONLY this JSON (no markdown, no extra text):
-{"task":"[epic game-style instruction, max 12 words]","hint":"[specific CSS property name hint]","targetStyleText":"[CSS applied to .container div]","chips":["prop: val;","prop: val;","prop: val;","prop: val;"]}
-
-Level 1-2 example targetStyleText: "background-color: #e74c3c; display:flex; justify-content:center; align-items:center;"
-Level 3-4 example targetStyleText: "display:flex; justify-content:center; align-items:center; border-radius:50%; border:3px solid gold;"
-Level 5 example targetStyleText: "display:flex; justify-content:center; align-items:center; transform:rotate(15deg) scale(1.2); box-shadow:0 0 30px gold; border-radius:50%;"`;
-
-    try {
-      const res = await fetch(NVIDIA_API_URL, {
-        method: 'POST',
-        headers: { 'Authorization': `Bearer ${NVIDIA_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: 'meta/llama-3.1-8b-instruct', messages: [{ role: 'user', content: prompt }], max_tokens: 350, temperature: 0.75, stream: false })
-      });
-      if (!res.ok) throw new Error('API ' + res.status);
-      const data = await res.json();
-      const raw = data.choices[0].message.content.trim();
-      const match = raw.match(/\{[\s\S]*\}/);
-      if (!match) throw new Error('No JSON');
-      const challenge = JSON.parse(match[0]);
-      if (!challenge.task || !challenge.targetStyleText || !challenge.chips) throw new Error('Bad shape');
-      sessionStorage.setItem(cacheKey, JSON.stringify(challenge));
-      return challenge;
-    } catch (err) {
-      console.warn('[AI] Fallback lv' + difficulty + ':', err.message);
-      const FB = {
-        1: { task: 'Give the container a fiery red background!', hint: 'Use background-color', targetStyleText: 'background-color:#e74c3c;display:flex;justify-content:center;align-items:center;', chips: ['background-color: #e74c3c;', 'background-color: #3498db;', 'display: flex;', 'align-items: center;'] },
-        2: { task: 'Forge a golden border with rounded corners!', hint: 'Use border + border-radius', targetStyleText: 'border:3px solid gold;border-radius:12px;display:flex;justify-content:center;align-items:center;', chips: ['border: 3px solid gold;', 'border-radius: 12px;', 'display: flex;', 'justify-content: center;'] },
-        3: { task: 'Center the gem with flexbox mastery!', hint: 'display:flex + justify-content + align-items', targetStyleText: 'display:flex;justify-content:center;align-items:center;gap:10px;', chips: ['display: flex;', 'justify-content: center;', 'align-items: center;', 'gap: 10px;'] },
-        4: { task: 'Stack gems and add a teal glow shield!', hint: 'flex-direction:column + box-shadow', targetStyleText: 'display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:0 0 20px teal;border-radius:8px;', chips: ['display: flex;', 'flex-direction: column;', 'box-shadow: 0 0 20px teal;', 'border-radius: 8px;'] },
-        5: { task: 'Rotate and scale the talisman for the final blow!', hint: 'transform: rotate + scale combined', targetStyleText: 'display:flex;justify-content:center;align-items:center;transform:rotate(15deg) scale(1.2);box-shadow:0 0 30px gold;border-radius:50%;', chips: ['transform: rotate(15deg) scale(1.2);', 'box-shadow: 0 0 30px gold;', 'border-radius: 50%;', 'display: flex;'] }
-      };
-      return FB[Math.min(difficulty, 5)];
+    if (window.CSS_ADV_AI_ENDPOINT) {
+      try {
+        const res = await fetch(window.CSS_ADV_AI_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic, level: p.level, difficulty: tier })
+        });
+        if (res.ok) {
+          const challenge = await res.json();
+          if (challenge && challenge.task && challenge.targetStyleText && challenge.chips) {
+            if (!challenge.targetRules) challenge.targetRules = deriveTargetRules(challenge.targetStyleText);
+            return challenge;
+          }
+        }
+      } catch (err) {
+        console.warn('[Adaptive] Proxy unavailable, using local bank:', err.message);
+      }
     }
-  }
 
-  // ── Current challenge: returns predefined OR AI-generated ──────────────
-  let _pendingAIChallenge = null;
-  let _aiChallengeReady = false;
+    return {
+      ...pick,
+      targetRules: pick.targetRules || deriveTargetRules(pick.targetStyleText)
+    };
+  }
 
   function getCurrentChallenge() {
+    if (state.activeChallenge) return state.activeChallenge;
     const enemy = getCurrentEnemy();
     const predefined = enemy.challenges;
-    // Use predefined challenges while cycling; on extra rounds, use AI
-    if (state.challengeIndex < predefined.length) {
-      return predefined[state.challengeIndex];
-    }
-    // AI fallback: use last predefined while AI loads, then swap
-    return predefined[predefined.length - 1];
-  }
-
-  // Load next AI challenge in background (called after each predefined set completes)
-  async function prefetchAIChallenge() {
-    const enemy = getCurrentEnemy();
-    if (state.challengeIndex >= enemy.challenges.length) {
-      _pendingAIChallenge = await generateAIChallenge(enemy.topic || enemy.name);
-    }
+    const ch = predefined[Math.min(state.challengeIndex, predefined.length - 1)];
+    if (!ch.targetRules) ch.targetRules = deriveTargetRules(ch.targetStyleText);
+    return ch;
   }
 
   // ── HUD: Level + XP bar + Streak ────────────────────────────────────────
@@ -555,8 +567,11 @@ Level 5 example targetStyleText: "display:flex; justify-content:center; align-it
   }
 
   function loadStage(stageIdx) {
-    state.stageIndex = stageIdx;
+    state.stageIndex = Math.max(0, stageIdx % ENEMY_ROSTER.length);
     state.challengeIndex = 0;
+    state.shieldUsedThisStage = false;
+    state.player.currentHp = state.player.maxHp;
+    state.player.shields = 1;
     const enemy = getCurrentEnemy();
 
     state.enemy.name = enemy.name;
@@ -569,12 +584,24 @@ Level 5 example targetStyleText: "display:flex; justify-content:center; align-it
     el.arenaBackground.style.backgroundImage = `url('${enemy.bg}')`;
     el.enemySpeech.textContent = enemy.speechIntro;
     el.playerSpeech.textContent = "Ready to style!";
+    el.enemySprite.style.opacity = "1";
+    el.enemySprite.style.transform = "";
 
     updateStageTracker();
     loadChallenge(0);
   }
 
   function updateStageTracker() {
+    const tracker = document.getElementById('stage-tracker');
+    if (tracker && tracker.children.length !== ENEMY_ROSTER.length * 2 - 1) {
+      tracker.innerHTML = ENEMY_ROSTER.map((e, idx) => {
+        const isBoss = idx === ENEMY_ROSTER.length - 1;
+        const icon = isBoss ? '👑' : (idx + 1);
+        const node = `<div class="stage-node${isBoss ? ' boss' : ''}" title="Stage ${idx + 1}: ${e.name}"><span class="node-icon">${icon}</span></div>`;
+        return idx < ENEMY_ROSTER.length - 1 ? node + '<div class="stage-line"></div>' : node;
+      }).join('');
+      el.stageNodes = tracker.querySelectorAll('.stage-node');
+    }
     el.stageNodes.forEach((node, idx) => {
       node.classList.remove('active');
       if (idx < state.stageIndex) {
@@ -590,6 +617,16 @@ Level 5 example targetStyleText: "display:flex; justify-content:center; align-it
     });
   }
 
+  function syncPreviewItems(challenge) {
+    const text = ((challenge && challenge.task) || '') + ' ' + ((challenge && challenge.targetStyleText) || '');
+    const multi = /3|orbs|space-between|gap|flex-direction:\s*column/i.test(text);
+    const html = multi
+      ? '<div class="preview-gem ruby-gem">💎</div><div class="preview-gem">🔮</div><div class="preview-gem">✨</div>'
+      : '<div class="preview-gem ruby-gem">💎</div>';
+    if (el.targetBox) el.targetBox.innerHTML = html;
+    if (el.playerSandbox) el.playerSandbox.innerHTML = html;
+  }
+
   function loadChallenge(challengeIdx) {
     state.challengeIndex = challengeIdx;
     const enemy = getCurrentEnemy();
@@ -603,7 +640,9 @@ Level 5 example targetStyleText: "display:flex; justify-content:center; align-it
       el.targetBox.style.cssText = 'display:flex;justify-content:center;align-items:center;';
 
       generateAIChallenge(enemy.topic || enemy.name).then(aiChallenge => {
-        el.questInstruction.textContent = '[AI] ' + aiChallenge.task;
+        state.activeChallenge = aiChallenge;
+        syncPreviewItems(aiChallenge);
+        el.questInstruction.textContent = '[Adaptive] ' + aiChallenge.task;
         el.targetBox.style.cssText = aiChallenge.targetStyleText;
 
         if (state.gameMode === 'impossible') {
@@ -612,7 +651,7 @@ Level 5 example targetStyleText: "display:flex; justify-content:center; align-it
         } else {
           el.quickChips.classList.remove('hidden');
           el.impossibleNotice.classList.add('hidden');
-          el.quickChips.innerHTML = '<span class="chips-label">AI SUGGESTIONS:</span>';
+          el.quickChips.innerHTML = '<span class="chips-label">SUGGESTIONS:</span>';
           (aiChallenge.chips || []).forEach(chipText => {
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -629,6 +668,8 @@ Level 5 example targetStyleText: "display:flex; justify-content:center; align-it
     }
 
     const challenge = predefined[challengeIdx];
+    state.activeChallenge = challenge;
+    syncPreviewItems(challenge);
     el.questInstruction.textContent = challenge.task;
     el.targetBox.style.cssText = challenge.targetStyleText;
     el.cssInput.value = '';
@@ -667,7 +708,9 @@ Level 5 example targetStyleText: "display:flex; justify-content:center; align-it
     el.targetBox.style.cssText = 'display:flex;justify-content:center;align-items:center;';
 
     generateAIChallenge(enemy.topic || enemy.name).then(aiChallenge => {
-      el.questInstruction.textContent = `🤖 [LV.${p.level} AI] ${aiChallenge.task}`;
+      state.activeChallenge = aiChallenge;
+      syncPreviewItems(aiChallenge);
+      el.questInstruction.textContent = `⚡ [LV.${p.level}] ${aiChallenge.task}`;
       el.targetBox.style.cssText = aiChallenge.targetStyleText;
 
       if (state.gameMode === 'impossible') {
@@ -676,7 +719,7 @@ Level 5 example targetStyleText: "display:flex; justify-content:center; align-it
       } else {
         el.quickChips.classList.remove('hidden');
         el.impossibleNotice.classList.add('hidden');
-        el.quickChips.innerHTML = `<span class="chips-label">AI LV.${p.level} SUGGESTIONS:</span>`;
+        el.quickChips.innerHTML = `<span class="chips-label">LV.${p.level} SUGGESTIONS:</span>`;
         (aiChallenge.chips || []).forEach(chipText => {
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -1006,15 +1049,34 @@ Level 5 example targetStyleText: "display:flex; justify-content:center; align-it
         el.playerSpeech.textContent = "Shield absorbed the hit! 🛡️";
         spawnDamageEffect(0, false, el.playerSprite);
       } else {
-        state.player.currentHp = Math.max(1, state.player.currentHp - 1);
+        state.player.currentHp = Math.max(0, state.player.currentHp - 1);
         spawnDamageEffect(1, false, el.playerSprite);
         SoundEngine.playEnemyDamage();
         el.playerSpeech.textContent = "Ouch! Syntax glitch!";
         renderHearts();
+        if (state.player.currentHp <= 0) {
+          setTimeout(() => handleDefeat(), 450);
+          return;
+        }
       }
 
       setTimeout(() => { el.btnAttack.disabled = false; }, 600);
     }, 250);
+  }
+
+  function handleDefeat() {
+    const enemy = getCurrentEnemy();
+    el.modalRibbon.textContent = "DEFEATED!";
+    el.modalTitle.textContent = `${enemy.name} Overwhelmed You`;
+    el.modalDesc.textContent = "Your stylesheet collapsed under pressure. Review your CSS or retry the stage!";
+    el.modalReward.textContent = `SCORE: ${state.player.score.toLocaleString()} PTS`;
+    el.modalBtn.querySelector('.btn-text').textContent = "RETRY STAGE ↺";
+    el.modalBtn.onclick = () => {
+      closeModal();
+      loadStage(state.stageIndex);
+      el.btnAttack.disabled = false;
+    };
+    openModal();
   }
 
   function handleStageClear() {
@@ -1027,15 +1089,28 @@ Level 5 example targetStyleText: "display:flex; justify-content:center; align-it
     renderHearts();
     SoundEngine.playVictory();
 
+    // Persist adventure level completion & star rating
+    const stars = state.player.currentHp >= 4 ? 3 : state.player.currentHp >= 2 ? 2 : 1;
+    if (PlayerProgress && PlayerProgress.completeAdventureLevel) {
+      PlayerProgress.completeAdventureLevel(state.stageIndex, stars);
+    }
+
     setTimeout(() => {
       const enemy = getCurrentEnemy();
-      el.modalRibbon.textContent = "STAGE CLEAR!";
-      el.modalTitle.textContent = `${enemy.name} Defeated!`;
-      el.modalDesc.textContent = "Your cascading dominance prevails! Ready for the next encounter?";
-      el.modalReward.textContent = "+1,000 BONUS XP";
-      el.modalBtn.querySelector('.btn-text').textContent = "ADVANCE ➔";
+      const isFinalStage = state.stageIndex >= ENEMY_ROSTER.length - 1;
+      el.modalRibbon.textContent = isFinalStage ? "CHAPTER COMPLETE!" : "STAGE CLEAR!";
+      el.modalTitle.textContent = `${enemy.name} Defeated! (${'⭐'.repeat(stars)})`;
+      el.modalDesc.textContent = isFinalStage
+        ? "You conquered every foe in Chapter I! Replay any stage or test Endless Mode."
+        : "Your cascading dominance prevails! Ready for the next encounter?";
+      el.modalReward.textContent = "+1,000 SCORE | STAGE UNLOCKED";
+      el.modalBtn.querySelector('.btn-text').textContent = isFinalStage ? "BACK TO MAP ➔" : "ADVANCE ➔";
       el.modalBtn.onclick = () => {
         closeModal();
+        if (isFinalStage && state.gameMode === 'story') {
+          window.location.href = 'adventure.html';
+          return;
+        }
         loadStage(state.stageIndex + 1);
         el.btnAttack.disabled = false;
       };
@@ -1084,14 +1159,22 @@ Level 5 example targetStyleText: "display:flex; justify-content:center; align-it
       el.timeAttackTimer.textContent = `⏳ ${state.blitzSecondsLeft}s`;
       if (state.blitzSecondsLeft <= 0) {
         clearInterval(state.blitzTimerId);
-        alert(`⏰ TIME'S UP!\n\nBlitz Score: ${state.player.score} points!\nGreat styling speed!`);
-        setGameMode("story");
+        el.modalRibbon.textContent = "TIME'S UP!";
+        el.modalTitle.textContent = "60-Second Blitz Complete";
+        el.modalDesc.textContent = "Great styling speed! Return to Story Mode or play another Blitz round.";
+        el.modalReward.textContent = `BLITZ SCORE: ${state.player.score.toLocaleString()} PTS`;
+        el.modalBtn.querySelector('.btn-text').textContent = "RETURN TO STORY ➔";
+        el.modalBtn.onclick = () => {
+          closeModal();
+          setGameMode("story");
+        };
+        openModal();
       }
     }, 1000);
   }
 
   // Simulated Loading Screen Flow
-  function runLoadingScreen() {
+  function runLoadingScreen(autoEnter = false) {
     const statuses = [
       "Binding CSS Selectors...",
       "Polishing Golden Columns...",
@@ -1103,24 +1186,131 @@ Level 5 example targetStyleText: "display:flex; justify-content:center; align-it
     let progress = 0;
     let statusIdx = 0;
 
+    function dismissLoading() {
+      SoundEngine.init();
+      SoundEngine.playChip();
+      el.loadingScreen.classList.add('fade-out');
+      setTimeout(() => { el.loadingScreen.classList.add('hidden'); }, 450);
+    }
+
     const interval = setInterval(() => {
-      progress += 20;
+      progress += 25;
       el.loadingBarFill.style.width = `${progress}%`;
       el.loadingStatusText.textContent = statuses[statusIdx % statuses.length];
       statusIdx++;
 
       if (progress >= 100) {
         clearInterval(interval);
-        el.loadingStatusText.textContent = "Quest Loaded! Click Below to Begin:";
+        el.loadingStatusText.textContent = "Quest Loaded! Entering Arena...";
         el.btnEnterGame.classList.remove('hidden');
+        if (autoEnter) {
+          setTimeout(dismissLoading, 350);
+        }
       }
-    }, 200);
+    }, 150);
 
-    el.btnEnterGame.addEventListener('click', () => {
-      SoundEngine.init();
-      SoundEngine.playChip();
-      el.loadingScreen.classList.add('fade-out');
-      setTimeout(() => { el.loadingScreen.classList.add('hidden'); }, 500);
+    el.btnEnterGame.addEventListener('click', dismissLoading);
+  }
+
+  // ── Codex (Grimoire) Data & Controls ────────────────────────────────────
+  const CODEX_DATA = {
+    flexbox: [
+      { prop: 'display: flex;', desc: 'Activates Flexbox layout on the container.' },
+      { prop: 'justify-content: center;', desc: 'Centers items along the main horizontal axis.' },
+      { prop: 'justify-content: space-between;', desc: 'Distributes items with equal space between them.' },
+      { prop: 'align-items: center;', desc: 'Centers items along the cross vertical axis.' },
+      { prop: 'flex-direction: column;', desc: 'Stacks flex items vertically instead of horizontally.' },
+      { prop: 'gap: 16px;', desc: 'Adds consistent spacing between flex or grid items.' }
+    ],
+    boxmodel: [
+      { prop: 'padding: 16px;', desc: 'Adds inner breathing room inside the element border.' },
+      { prop: 'border: 3px solid gold;', desc: 'Draws a 3px solid golden frame around the element.' },
+      { prop: 'border-radius: 50%;', desc: 'Rounds corners into a circle or pill shape.' },
+      { prop: 'background-color: #5c1414;', desc: 'Sets the fill color behind the element content.' },
+      { prop: 'box-shadow: 0 0 20px gold;', desc: 'Casts an ambient glow or drop shadow around the box.' }
+    ],
+    transforms: [
+      { prop: 'transform: scale(1.3);', desc: 'Enlarges the element to 130% of its original size.' },
+      { prop: 'transform: rotate(45deg) scale(1.2);', desc: 'Rotates 45 degrees and scales up by 20%.' },
+      { prop: 'filter: drop-shadow(0 0 15px cyan);', desc: 'Applies a glowing cyan aura around non-rectangular shapes.' },
+      { prop: 'text-align: center;', desc: 'Centers inline text and elements horizontally.' },
+      { prop: 'text-transform: uppercase;', desc: 'Transforms text to uppercase letters.' }
+    ]
+  };
+
+  function renderCodexTab(tabKey) {
+    if (!el.codexBody) return;
+    const entries = CODEX_DATA[tabKey] || CODEX_DATA.flexbox;
+    el.codexBody.innerHTML = entries.map(item => `
+      <div class="codex-entry">
+        <div class="codex-entry-info">
+          <span class="codex-prop-name">${item.prop}</span>
+          <span class="codex-prop-desc">${item.desc}</span>
+        </div>
+        <button type="button" class="codex-insert-btn" data-css="${item.prop}">+ Insert</button>
+      </div>
+    `).join('');
+    el.codexBody.querySelectorAll('.codex-insert-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SoundEngine.playChip();
+        insertCssChip(btn.getAttribute('data-css'));
+        el.codexModal.classList.add('hidden');
+      });
+    });
+  }
+
+  function wirePedestalsAndCodex() {
+    const pedestals = document.querySelectorAll('.pedestal-slot');
+    if (pedestals[0]) {
+      pedestals[0].addEventListener('click', () => {
+        SoundEngine.playChip();
+        const ch = getCurrentChallenge();
+        const hintMsg = ch.hint || 'Check the target preview and match its CSS properties.';
+        el.playerSpeech.textContent = '💡 ' + hintMsg;
+        if (PlayerProgress && PlayerProgress.showToast) PlayerProgress.showToast('Hint: ' + hintMsg, 'info');
+      });
+    }
+    if (pedestals[1]) {
+      pedestals[1].addEventListener('click', () => {
+        SoundEngine.playChip();
+        el.cssInput.value = '';
+        evaluateCss();
+        el.playerSpeech.textContent = 'Canvas reset! 🧪';
+      });
+    }
+    if (pedestals[2]) {
+      pedestals[2].addEventListener('click', () => {
+        SoundEngine.playChip();
+        if (state.player.shields > 0) {
+          el.playerSpeech.textContent = `🛡️ Syntax Shield active (${state.player.shields})`;
+        } else if (!state.shieldUsedThisStage) {
+          state.player.shields = 1;
+          state.shieldUsedThisStage = true;
+          el.playerSpeech.textContent = '🛡️ Syntax Shield recharged!';
+        } else {
+          el.playerSpeech.textContent = '🛡️ Shield recharge used this stage!';
+        }
+      });
+    }
+
+    if (el.btnMenu && el.codexModal) {
+      el.btnMenu.addEventListener('click', () => {
+        SoundEngine.playChip();
+        renderCodexTab('flexbox');
+        el.codexModal.classList.remove('hidden');
+      });
+    }
+    if (el.codexCloseBtn && el.codexModal) {
+      el.codexCloseBtn.addEventListener('click', () => {
+        el.codexModal.classList.add('hidden');
+      });
+    }
+    el.codexTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        el.codexTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        renderCodexTab(tab.getAttribute('data-tab'));
+      });
     });
   }
 
@@ -1128,8 +1318,22 @@ Level 5 example targetStyleText: "display:flex; justify-content:center; align-it
     PlayerProgress.updateStreak();
     renderHearts();
     renderHUD();
-    loadStage(0);
-    runLoadingScreen();
+
+    // Parse URL parameters from Adventure Map (?level=X&enemy=Y&mode=Z)
+    const params = new URLSearchParams(window.location.search);
+    const paramMode = params.get('mode');
+    const paramLevel = parseInt(params.get('level') ?? params.get('enemy') ?? '0', 10);
+    const startStage = Number.isFinite(paramLevel) && paramLevel >= 0 ? paramLevel % ENEMY_ROSTER.length : 0;
+
+    if (paramMode && ['story', 'impossible', 'blitz', 'endless'].includes(paramMode)) {
+      setGameMode(paramMode);
+      if (startStage !== 0) loadStage(startStage);
+    } else {
+      loadStage(startStage);
+    }
+
+    runLoadingScreen(params.has('level') || params.has('enemy'));
+    wirePedestalsAndCodex();
 
     el.cssInput.addEventListener('input', evaluateCss);
     el.btnAttack.addEventListener('click', handleAttack);
@@ -1176,6 +1380,7 @@ Level 5 example targetStyleText: "display:flex; justify-content:center; align-it
       } else if (e.key === 'Escape') {
         closeModal();
         el.modeModal.classList.add('hidden');
+        if (el.codexModal) el.codexModal.classList.add('hidden');
       }
     });
 
