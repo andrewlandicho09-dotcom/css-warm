@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Practice Mode — CSS Adventures</title>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="tokens.css"/>
   <link rel="stylesheet" href="mode-select.css"/>
   <style>
     body { overflow: hidden; font-family: var(--font-sans); }
@@ -286,56 +287,82 @@ body {
 
 <script src="progress.js"></script>
 <script>
-  const htmlEd = document.getElementById('html-editor');
-  const cssEd  = document.getElementById('css-editor');
-  const preview = document.getElementById('live-preview');
+  const htmlEl = document.getElementById('html-editor');
+  const cssEl  = document.getElementById('css-editor');
+  const frame  = document.getElementById('live-preview');
+  frame.setAttribute('sandbox', 'allow-same-origin'); // render-only, no scripts (fixes B6)
+
+  const stripScripts = (h) => h.replace(/<script[\s\S]*?<\/script>/gi, '');
 
   function validateBraces(css) {
     const open = (css.match(/\{/g) || []).length;
     const close = (css.match(/\}/g) || []).length;
     const statusEl = document.getElementById('status-ok');
+    if (!statusEl) return;
     if (open !== close) {
       statusEl.className = 'status-item err';
       statusEl.textContent = `⚠ Unmatched braces ({: ${open}, }: ${close})`;
     } else {
       statusEl.className = 'status-item ok';
-      statusEl.textContent = '✓ Balanced CSS syntax';
+      statusEl.textContent = '● Rendered';
     }
   }
 
   function runCode() {
-    const html = htmlEd.value;
-    const css  = cssEd.value;
-    const doc  = `<!DOCTYPE html><html><head><style>${css}</style></head><body>${html}</body></html>`;
-    preview.srcdoc = doc;
-    document.getElementById('status-chars').textContent = css.length + ' chars';
+    const html = stripScripts(htmlEl.value);
+    const css  = cssEl.value;
+    const doc = `<!doctype html><html><head><meta charset="utf-8">
+      <style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial}
+      ${css}</style></head><body>${html}</body></html>`;
+    frame.srcdoc = doc;
+    const charsEl = document.getElementById('status-chars');
+    if (charsEl) charsEl.textContent = css.length + ' chars';
     validateBraces(css);
   }
 
+  function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms);};}
+  const live = debounce(runCode, 250);
+  htmlEl.addEventListener('input', live);
+  cssEl.addEventListener('input', live);
+  document.addEventListener('keydown', e => { if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runCode();} });
+
+  [htmlEl, cssEl].forEach(ta => {
+    ta.addEventListener('keydown', e => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const s = ta.selectionStart, end = ta.selectionEnd;
+        ta.value = ta.value.slice(0, s) + '  ' + ta.value.slice(end);
+        ta.selectionStart = ta.selectionEnd = s + 2;
+      }
+    });
+  });
+
   function resetCode() {
-    htmlEd.value = `<div class="container">\n  <div class="box box-1">Box 1</div>\n  <div class="box box-2">Box 2</div>\n  <div class="box box-3">Box 3</div>\n</div>`;
-    cssEd.value  = `.container { display: flex; gap: 16px; padding: 20px; }\n.box { padding: 20px 32px; border-radius: 6px; font-weight: bold; color: white; }\n.box-1 { background: #e74c3c; }\n.box-2 { background: #2ecc71; }\n.box-3 { background: #3498db; }`;
+    htmlEl.value = `<div class="container">\n  <div class="box box-1">Box 1</div>\n  <div class="box box-2">Box 2</div>\n  <div class="box box-3">Box 3</div>\n</div>`;
+    cssEl.value  = `.container { display: flex; gap: 16px; padding: 20px; }\n.box { padding: 20px 32px; border-radius: 6px; font-weight: bold; color: white; }\n.box-1 { background: #e74c3c; }\n.box-2 { background: #2ecc71; }\n.box-3 { background: #3498db; }`;
     runCode();
   }
 
   function insertSnippet(text) {
-    const ta = cssEd;
+    const ta = cssEl;
     const start = ta.selectionStart;
-    ta.value = ta.value.slice(0,start) + '\n' + text + '\n' + ta.value.slice(start);
+    ta.value = ta.value.slice(0, start) + '\n' + text + '\n' + ta.value.slice(start);
     ta.selectionStart = ta.selectionEnd = start + text.length + 2;
     ta.focus(); runCode();
   }
 
   function saveSnippet() {
-    const snippets = JSON.parse(localStorage.getItem('css_snippets')||'[]');
-    snippets.unshift({ html:htmlEd.value, css:cssEd.value, date:new Date().toISOString() });
+    const snippets = JSON.parse(localStorage.getItem('css_snippets') || '[]');
+    snippets.unshift({ html: htmlEl.value, css: cssEl.value, date: new Date().toISOString() });
     localStorage.setItem('css_snippets', JSON.stringify(snippets));
-    if (window.PlayerProgress) PlayerProgress.showToast(`Snippet saved! (${snippets.length} total)`, 'success');
+    if (window.PlayerProgress && PlayerProgress.showToast) {
+      PlayerProgress.showToast(`Snippet saved! (${snippets.length} total)`, 'success');
+    }
   }
 
   function openSavedModal() {
     const listEl = document.getElementById('saved-list');
-    const snippets = JSON.parse(localStorage.getItem('css_snippets')||'[]');
+    const snippets = JSON.parse(localStorage.getItem('css_snippets') || '[]');
     if (snippets.length === 0) {
       listEl.innerHTML = '<p style="color:var(--text-dim);font-size:0.85rem;">No saved snippets yet. Click Save to store your current code.</p>';
     } else {
@@ -355,62 +382,26 @@ body {
     document.getElementById('saved-modal').classList.add('open');
   }
 
-  function closeSavedModal() {
-    document.getElementById('saved-modal').classList.remove('open');
-  }
+  function closeSavedModal() { document.getElementById('saved-modal').classList.remove('open'); }
 
   function loadSaved(idx) {
-    const snippets = JSON.parse(localStorage.getItem('css_snippets')||'[]');
-    if (snippets[idx]) {
-      htmlEd.value = snippets[idx].html;
-      cssEd.value = snippets[idx].css;
-      runCode();
-      closeSavedModal();
-    }
+    const snippets = JSON.parse(localStorage.getItem('css_snippets') || '[]');
+    if (snippets[idx]) { htmlEl.value = snippets[idx].html; cssEl.value = snippets[idx].css; runCode(); closeSavedModal(); }
   }
 
   function deleteSaved(idx) {
-    const snippets = JSON.parse(localStorage.getItem('css_snippets')||'[]');
+    const snippets = JSON.parse(localStorage.getItem('css_snippets') || '[]');
     snippets.splice(idx, 1);
     localStorage.setItem('css_snippets', JSON.stringify(snippets));
     openSavedModal();
   }
 
-  // Wire cheat-sheet property clicks
   document.querySelectorAll('.cheat-prop').forEach(el => {
     el.title = 'Click to insert into CSS editor';
-    el.addEventListener('click', () => {
-      insertSnippet(el.textContent.trim() + ';');
-    });
+    el.addEventListener('click', () => insertSnippet(el.textContent.trim() + ';'));
   });
 
-  // Live update on typing
-  let debounce;
-  [htmlEd, cssEd].forEach(el => el.addEventListener('input', () => {
-    clearTimeout(debounce);
-    debounce = setTimeout(runCode, 350);
-    document.getElementById('status-chars').textContent = cssEd.value.length + ' chars';
-  }));
-
-  // Ctrl+Enter shortcut
-  document.addEventListener('keydown', e => {
-    if ((e.ctrlKey||e.metaKey) && e.key==='Enter') { e.preventDefault(); runCode(); }
-  });
-
-  // Tab key in textareas
-  [htmlEd, cssEd].forEach(ta => {
-    ta.addEventListener('keydown', e => {
-      if (e.key==='Tab') {
-        e.preventDefault();
-        const s=ta.selectionStart, end=ta.selectionEnd;
-        ta.value=ta.value.slice(0,s)+'  '+ta.value.slice(end);
-        ta.selectionStart=ta.selectionEnd=s+2;
-      }
-    });
-  });
-
-  // Initial run
-  runCode();
+  runCode(); // initial paint
 </script>
 </body>
 </html>

@@ -29,23 +29,18 @@ window.AuthManager = (function() {
 
   function init(onAuthChangeCallback) {
     _onAuthChange = onAuthChangeCallback;
-
-    if (!isConfigured) {
-      console.info('[Auth] Firebase not configured yet. Auth features disabled. Fill in FIREBASE_CONFIG in auth.js to enable.');
-      _notifyChange(null);
-      return;
-    }
-
-    // Load Firebase SDK dynamically
-    const script1 = document.createElement('script');
-    script1.src = 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js';
-    script1.onload = () => {
-      const script2 = document.createElement('script');
-      script2.src = 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js';
-      script2.onload = () => _initFirebase();
-      document.head.appendChild(script2);
-    };
-    document.head.appendChild(script1);
+    if (!isConfigured) { console.info('[Auth] Local-only mode.'); _notifyChange(null); return; }
+    loadScript('https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js')
+      .then(() => loadScript('https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js'))
+      .then(_initFirebase)
+      .catch(() => { console.warn('[Auth] SDK failed to load — staying local.'); _notifyChange(null); });
+  }
+  function loadScript(src) {
+    return new Promise((res, rej) => {
+      const s = document.createElement('script'); s.src = src;
+      s.onload = res; s.onerror = () => rej(new Error('load ' + src));
+      document.head.appendChild(s);
+    });
   }
 
   function _initFirebase() {

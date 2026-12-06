@@ -1,0 +1,40 @@
+/* tokens.css — one palette, one scale. Import before other stylesheets. */
+:root{
+  --bg-deep:#0e0b14; --bg-panel:#161120; --ink:#f1ece4; --ink-dim:#b7ad9c;
+  --gold:#d4af37; --gold-hl:#ffe082; --gold-dim:#8a6d2f;
+  --ruby:#c0392b; --emerald:#2ecc71; --sapphire:#3498db; --danger:#e74c3c;
+  --r-sm:6px; --r-md:12px; --r-lg:20px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-6:24px; --sp-8:32px;
+  --sh-1:0 2px 8px rgba(0,0,0,.35); --sh-2:0 8px 30px rgba(0,0,0,.45);
+  --t-fast:120ms; --t:220ms;
+  --font-display:'Cinzel',serif; --font-sans:'Nunito',system-ui,sans-serif; --font-mono:'Fira Code',monospace;
+}
+*{box-sizing:border-box}                          /* fixes B11 */
+:focus-visible{outline:2px solid var(--gold-hl);outline-offset:2px}
+.heart.empty{opacity:.3;filter:grayscale(1)}
+.rule-diff{display:none;margin-top:var(--sp-3);padding:var(--sp-3);border-radius:var(--r-sm);
+  background:rgba(231,76,60,.12);border:1px solid var(--danger);color:#ffb4ab;font-size:.85rem}
+.rule-diff.show{display:block}
+.global-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+  background:var(--bg-panel);color:var(--ink);border:1px solid var(--gold-dim);
+  padding:10px 18px;border-radius:999px;box-shadow:var(--sh-2);opacity:0;pointer-events:none;
+  transition:opacity var(--t),transform var(--t);z-index:999;max-width:90vw}
+.global-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.global-toast[data-type="error"]{border-color:var(--danger)}
+.outcome-overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.72);backdrop-filter:blur(6px);z-index:800}
+.outcome-overlay.show{display:flex}
+.outcome-card{background:var(--bg-panel);border:1.5px solid var(--gold-dim);border-radius:var(--r-lg);
+  padding:var(--sp-8);max-width:440px;text-align:center;box-shadow:var(--sh-2)}
+.outcome-card .stars{font-size:1.8rem;margin:var(--sp-3) 0}
+.outcome-card button{margin:var(--sp-2);padding:10px 20px;border-radius:var(--r-sm);border:none;cursor:pointer;
+  font-family:var(--font-display);background:rgba(255,255,255,.08);color:var(--ink)}
+.outcome-card button.primary{background:linear-gradient(135deg,var(--gold-dim),var(--gold));color:#1a1206}
+.enemy-combatant.hit{animation:shake .4s} .enemy-combatant.crit{animation:shake .4s,flashwhite .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes flashwhite{0%,100%{filter:none}50%{filter:brightness(3)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}  /* fixes B14 */
+@media (max-width:720px){
+  .battle-arena{min-height:38vh} .challenge-stage{flex-direction:column}
+  .theater-wing{display:none} .action-plinth{position:sticky;bottom:0}
+}

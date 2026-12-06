@@ -6,6 +6,7 @@
   <title>CSS Adventures — Choose Your Path</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Cinzel+Decorative:wght@700&family=MedievalSharp&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="mode-select.css" />
 </head>
 <body>
@@ -220,11 +221,13 @@
 
     // ── Load progress pips & learn preview from localStorage ─────────────
     (function loadProgressPips() {
-      const progress = JSON.parse(localStorage.getItem('css_adv_progress') || '{"completedLevels":[],"currentLevel":0}');
+      const safe = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
+      const progress = safe('css_adv_progress', { completedLevels: [], currentLevel: 0 });
+      const completedLevels = Array.isArray(progress.completedLevels) ? progress.completedLevels : [];
       const pips = document.querySelectorAll('.level-pip');
       pips.forEach((pip, i) => {
         pip.classList.remove('completed', 'active', 'locked');
-        if (progress.completedLevels && progress.completedLevels.includes(i)) {
+        if (completedLevels.includes(i)) {
           pip.classList.add('completed');
         } else if (i === (progress.currentLevel || 0)) {
           pip.classList.add('active');
@@ -235,7 +238,8 @@
 
       const learnEl = document.getElementById('learn-preview');
       if (learnEl && Array.isArray(window.W3_LESSONS)) {
-        const completed = JSON.parse(localStorage.getItem('css_learn_progress') || '[]');
+        const rawCompleted = safe('css_learn_progress', []);
+        const completed = Array.isArray(rawCompleted) ? rawCompleted : [];
         const nextIdx = window.W3_LESSONS.findIndex((_, idx) => !completed.includes(idx));
         const start = Math.max(0, Math.min(nextIdx === -1 ? window.W3_LESSONS.length - 4 : Math.max(0, nextIdx - 1), window.W3_LESSONS.length - 4));
         const slice = window.W3_LESSONS.slice(start, start + 4);

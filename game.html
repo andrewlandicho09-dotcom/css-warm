@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>CSS Adventures: The Style Quest</title>
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="style.css">
   <!-- Classic Adventure Serif Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -132,7 +133,7 @@
         <div class="curtain-backdrop curtain-left"></div>
         
         <div class="pedestals-container">
-          <div class="pedestal-slot" title="Hint Scroll: Reveals CSS Property">
+          <div class="pedestal-slot" data-action="hint" title="Hint Scroll: Reveals CSS Property">
             <div class="pedestal-top">
               <span class="pedestal-item">📜</span>
             </div>
@@ -219,6 +220,8 @@
           </div>
         </div>
 
+        <div id="rule-diff" class="rule-diff"></div>
+
         <!-- Plinth with Large Iconic Stone "ATTACK" Button -->
         <div class="action-plinth">
           <button id="btn-attack" class="stone-button attack-button" type="button">
@@ -238,7 +241,7 @@
           </button>
           <div class="score-display">
             <div class="score-label">SCORE</div>
-            <div class="score-val" id="player-score">001,250</div>
+            <div class="score-val" id="player-score">0</div>
           </div>
         </div>
       </aside>
@@ -360,6 +363,6 @@
 
   <script src="progress.js"></script>
   <script src="auth.js"></script>
-  <script src="game.js"></script>
+  <script type="module" src="game.js"></script>
 </body>
 </html>
